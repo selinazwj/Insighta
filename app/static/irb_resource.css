@@ -1,0 +1,7 @@
+.irb-resource{margin:0 0 24px;padding:18px 20px;border:1px solid #c2deca;border-radius:10px;background:#f5faf6;color:#1a1a18;font-family:inherit;overflow-wrap:anywhere}
+.irb-resource__title{margin:0 0 6px;font-family:'Times New Roman',Times,serif;font-size:21px;font-weight:700;line-height:1.35}
+.irb-resource__copy{margin:0;color:#596358;font-size:14px;line-height:1.6}
+.irb-resource__link{display:inline-flex;align-items:center;gap:6px;min-height:44px;max-width:100%;padding:8px 0;color:#2a5c39;font-size:14px;font-weight:600;line-height:1.5;text-underline-offset:3px}
+.irb-resource__link:hover{text-decoration-thickness:2px}
+.irb-resource__link:focus-visible{outline:2px solid #3b7c4f;outline-offset:4px;border-radius:2px}
+@media(max-width:640px){.irb-resource{padding:16px 18px}}

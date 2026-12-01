@@ -273,6 +273,8 @@
     <p>{{ 'Find the right participants for remote interviews, video calls, and live online research sessions.' if is_online_interview else 'Find the right participants for live sessions, lab visits, field studies, or on-site research.' }}</p>
   </div>
 
+  {% include "_irb_resource.html" %}
+
   <div class="wizard-progress" aria-label="Listing progress">
     <div class="wizard-progress-top"><span id="wizardTitle">Basics</span><span id="wizardCount">Step 1 of 5</span></div>
     <div class="wizard-track"><div class="wizard-fill" id="wizardFill"></div></div>
