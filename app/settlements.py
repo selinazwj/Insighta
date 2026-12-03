@@ -63,7 +63,7 @@ def refund_cents(snapshot, qualified_count, reason="completed"):
     count = snapshot["target_responses"]
     unused = count - min(max(int(qualified_count), 0), count)
     base = unused * snapshot["reward_per_person_cents"]
-    if reason != "researcher_cancelled":
+    if reason != "researcher_cancelled" or snapshot.get("refund_policy") == "unused_full":
         base += unused * snapshot["recruitment_fee_per_person_cents"]
     refund = base + (base * snapshot["urgency_bps"] + 5000) // 10000
     return min(refund, snapshot["total_cents"])

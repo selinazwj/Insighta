@@ -1,0 +1,5 @@
+{% set scheduling_rule = pricing_config().scheduling_service %}
+<label class="scheduling-service-option" for="schedulingService">
+  <input type="checkbox" id="schedulingService" name="scheduling_service" value="1">
+  <span><strong>Add scheduling service</strong><small>Optional · {{ '%g'|format(scheduling_rule.rate_bps / 100) }}% of the participant reward, with a ${{ '%g'|format(scheduling_rule.minimum_fee_cents / 100) }} minimum fee per person. Using your own scheduling link does not select this add-on.</small></span>
+</label>

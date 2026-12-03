@@ -16,16 +16,16 @@ function setup(fetch) {
   return {get, submit: () => get('publicEstimateForm').handlers.submit({preventDefault(){}}),
     change: () => get('publicEstimateForm').handlers.input()};
 }
-const quote = {target_responses:20, reward_per_person_cents:4000, recruitment_fee_per_person_cents:1500,
-  urgency_amount_cents:11000, total_cents:121000, urgency_level:'within_1_week', rate_bps:2500,
-  minimum_fee_cents:1500, minimum_applied:true};
+const quote = {target_responses:20, reward_per_person_cents:4000, recruitment_fee_per_person_cents:1000,
+  urgency_amount_cents:10000, total_cents:110000, urgency_level:'within_1_week', rate_bps:2500,
+  minimum_fee_cents:500, minimum_applied:false};
 const reply = q => ({ok:true, json:async()=>q});
 test('public estimator displays the authoritative total and sends no payment request', async () => {
   const calls=[]; const h=setup(async url => {calls.push(url); return reply(quote);});
   await h.submit();
-  assert.equal(h.get('estimateTotal').textContent,'$1,210.00');
+  assert.equal(h.get('estimateTotal').textContent,'$1,100.00');
   assert.equal(h.get('estimateRewards').textContent,'$800.00');
-  assert.equal(h.get('estimateFees').textContent,'$300.00');
+  assert.equal(h.get('estimateFees').textContent,'$200.00');
   assert.equal(h.get('estimateResults').hidden,false);
   assert.equal(calls.length,1);
   assert.match(calls[0],/^\/api\/pricing\/estimate\?/);

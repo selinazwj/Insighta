@@ -246,7 +246,7 @@
       <details class="funding-rules"><summary>Review &amp; refund rules</summary>
         <p>Reviews take up to 7 days after completion. Verified completions are auto-approved unless quality or trust holds remain.</p>
         <p>Refunds use your saved price, including eligible urgency fees. Promotional credit is non-refundable. Extra completions do not increase your purchased participant cap.</p>
-        {% if settlement and settlement.close_reason == 'researcher_cancelled' %}<p>Cancellation retains recruitment fees and their urgency surcharge.</p>{% endif %}
+        {% if survey.pricing_snapshot.get('refund_policy') == 'unused_full' %}<p>After closeout, unfilled or ineligible places receive a full refund of their rewards, recruitment service fees and related urgency surcharge.</p>{% elif settlement and settlement.close_reason == 'researcher_cancelled' %}<p>Your saved order retains recruitment fees and their urgency surcharge on cancellation.</p>{% endif %}
       </details>
     </section>
     {% endif %}
@@ -377,8 +377,8 @@
           {% if survey.pricing_snapshot and survey.task_type in ('interview', 'in_person', 'in_person_study') %}
           <form method="post" action="/surveys/{{ survey.id }}/close" style="margin-top:12px;">
             <input type="hidden" name="close_reason" value="researcher_cancelled">
-            <p>Cancel this live study: unused participant rewards are refundable; recruitment fees remain payable.</p>
-            <button type="submit" class="action-btn">Cancel study and retain recruitment fees</button>
+            {% if survey.pricing_snapshot.get('refund_policy') == 'unused_full' %}<p>Cancel this live study: unfilled or ineligible places receive a full refund after completion reviews, including rewards, recruitment service fees and related urgency surcharge.</p>{% else %}<p>Your saved order refunds unused participant rewards on cancellation; recruitment fees remain payable.</p>{% endif %}
+            <button type="submit" class="action-btn">{{ 'Cancel study and settle unused places' if survey.pricing_snapshot.get('refund_policy') == 'unused_full' else 'Cancel study and retain recruitment fees' }}</button>
           </form>
           {% endif %}
         {% elif survey.status == 'closed' and not settlement %}

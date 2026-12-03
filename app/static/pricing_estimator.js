@@ -36,12 +36,14 @@
       if (current !== revision) return;
       if (!response.ok) throw new Error(q.detail || 'Estimate unavailable. Please try again.');
       get('estimateRewards').textContent = money(q.reward_per_person_cents * q.target_responses);
-      get('estimateFees').textContent = money(q.recruitment_fee_per_person_cents * q.target_responses);
+      get('estimateFees').textContent = money((q.base_recruitment_fee_per_person_cents ?? q.recruitment_fee_per_person_cents) * q.target_responses);
+      get('estimateSchedulingRow').hidden = !q.scheduling_service;
+      get('estimateSchedulingFee').textContent = money((q.scheduling_fee_per_person_cents || 0) * q.target_responses);
       get('estimateUrgency').textContent = money(q.urgency_amount_cents);
       get('estimateTotal').textContent = money(q.total_cents);
       const timelines = {flexible: 'Flexible timeline', within_1_month: 'Within one month', within_1_week: 'Within one week'};
       get('estimateContext').textContent = `${q.target_responses} participants · ${timelines[q.urgency_level]}`;
-      get('estimateFeeRule').textContent = `${money(q.recruitment_fee_per_person_cents)} recruitment fee per person · ${q.rate_bps / 100}% rate, ${money(q.minimum_fee_cents)} minimum${q.minimum_applied ? ' applied' : ''}.`;
+      get('estimateFeeRule').textContent = `${money(q.base_recruitment_fee_per_person_cents ?? q.recruitment_fee_per_person_cents)} base recruitment fee per person · ${q.rate_bps / 100}% rate, ${money(q.minimum_fee_cents)} minimum${q.minimum_applied ? ' applied' : ''}.${q.scheduling_service ? ` Scheduling adds ${money(q.scheduling_fee_per_person_cents)} per person.` : ''}`;
       results.hidden = false;
       status.textContent = `Estimate ready. Total ${money(q.total_cents)}. Review the breakdown.`;
     } catch (error) {

@@ -2,20 +2,23 @@
 
 Phase one introduces additive recruitment fees, quotes, and Stripe funding. Phase two adds completion review deadlines and original-card settlement refunds. Phase three adds researcher wallets, promotional recruitment credits, and billing exports. Phase four adds manual niche requests, versioned offers, and owner-bound payment pages.
 
-## Rules
+## Rules (customer pricing reference, 2026-12-03)
 
-**Platform minimum recruitment fee per participant:** the minimum is paid to Insighta for recruitment and service delivery. It is added to the researcher-entered participant reward. Participants receive that reward in full. For example, a $40 participant reward plus a $15 platform minimum fee means $55 per person before urgency; $40 goes to the participant and $15 is the platform recruitment fee.
+Participants receive 100% of their stated reward. Recruitment service fees are added on top. Every per-person service fee is the higher of reward × rate or its own minimum:
 
-- External and built-in surveys: 20%, with a $5 minimum platform recruitment fee per target participant. Existing self-guided UX / product-test and diary-study options use the external-survey rate.
-- Remote interviews: 25%, with a $10 minimum platform recruitment fee per target participant.
-- In-person studies: 25%, with a $15 minimum platform recruitment fee per target participant.
-- Cash and gift card quotes include the full researcher-entered participant reward. Fees are added on top.
-- Raffle and volunteer quotes have no per-person reward and charge the study type's minimum recruitment fee per target participant. Raffle prizes are funded separately by the researcher.
-- Urgency applies to the combined reward and fee: flexible 0%, within a month 5%, within a week 10%.
-- Multi-session studies use the full reward per participant for completing all required sessions. Session count is scheduling metadata, not a second pricing multiplier. This matches the single existing completion payout for a participant.
-- Niche audiences use a manual quote. Standard-audience estimates do not authorize niche publication or payment.
+- Surveys, including external, built-in, self-guided UX/product tests and diary studies: 20%, minimum $5 per target participant.
+- Remote interviews: 25%, minimum $5 per target participant.
+- In-person studies: 25%, minimum $5 per target participant.
+- Scheduling service is optional and off by default: an additional 5% of the reward, minimum $5 per participant. A researcher using their own scheduling link does not automatically buy this service.
+- Urgency is applied **once** to participant rewards plus all selected recruitment service fees: flexible 0%, within one month 5%, within one week 10%.
+- Pay the full quoted budget at publication. After closeout and completion review, final charges cover eligible participants who completed the study; unfilled or ineligible places receive a full refund of their rewards, recruitment service fees and associated urgency surcharge. This also applies to researcher cancellation for new quotes. Existing funded quotes retain their saved rules.
+- Niche recruitment and lab membership are manually quoted by requirements, study volume and service needs. No membership price or subscription is invented.
+- Raffle and volunteer studies have no per-person cash reward; their base recruitment fee remains the study-type minimum. Raffle prizes are funded separately.
+- Multi-session studies use the full reward for all required sessions, without multiplying the reward a second time.
+- Promotional credit still covers base recruitment fees only; rewards, scheduling and urgency require cash. Unused promotional credit is never refunded as cash.
+- Prices are USD. Applicable taxes are additional; this reference supplies no tax jurisdiction/rate, so this release does not introduce automatic tax collection.
 
-`app/pricing.py` is the only pricing implementation. Both calculators call `/api/calculate-price`; publication recalculates on the server and ignores any client total. Money is converted to integer cents, percentage recruitment fees round half up to cents per participant, and urgency rounds half up once on the order subtotal.
+`app/pricing.py` remains the only pricing implementation. Public estimates, authenticated quotes, budget planners and publication all use it. Amounts are integer cents, percentage service fees round half up per participant, and urgency rounds half up once on the subtotal. The scheduling selection and fee split, and `refund_policy: unused_full`, are stored in new quote snapshots. Existing funded listings and issued invoices are not backfilled or repriced.
 
 ## Configuration and snapshots
 
@@ -63,7 +66,7 @@ A completion receives one seven-day review window. A researcher can reject withi
 
 Closing a study or passing its explicitly selected completion deadline closes recruitment. Dates entered in the publishing form end at 23:59:59 UTC. Pending completion reviews finish before the settlement freezes. Completions after close or deadline are refused. A frozen settlement preserves the original quote, funded response IDs, count, refund amount in cents, and close reason. Financial decisions cannot change after freezing; funded studies and their settlement records cannot be deleted or reopened. Create a new listing for another order.
 
-For ordinary closeout, refund the unused participant rewards plus recruitment fees and their urgency surcharge. Each response is capped at the purchased count; extra completions produce no additional charge or funded reward. Researcher cancellation is a separate close action for live studies: recruitment fees and their urgency surcharge remain payable, and only unused rewards plus their urgency component are refundable. Participant no-shows can be marked on the study detail page, freeing their booking slots for replacements without creating another purchase.
+For ordinary closeout, refund the unused participant rewards plus recruitment fees and their urgency surcharge. Each response is capped at the purchased count; extra completions produce no additional charge or funded reward. For legacy snapshots without `refund_policy: unused_full`, researcher cancellation retains recruitment fees and their urgency surcharge. New snapshots refund the full unused-place amount, including selected scheduling fees and their urgency component. Participant no-shows can be marked on the study detail page, freeing their booking slots for replacements without creating another purchase.
 
 `app/settlements.py` computes amounts using snapshot integer cents. The in-process worker runs every minute by default; set `INSIGHTA_ENABLE_SETTLEMENT_WORKER=0` when using an external runner instead. The existing authenticated `/internal/jobs/run-due` runner also executes settlement cycles. For free Render services, in-process work pauses when the service sleeps: use an always-on service or an external authenticated scheduler for timely unattended closeouts. No new scheduled infrastructure is created by this code change.
 

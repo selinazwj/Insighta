@@ -53,6 +53,7 @@ def manual_snapshot(study, body):
             raise PricingError('Quote total exceeds the supported payment limit.')
         return {**base, 'version':str(base['version']) + ':niche-v1', 'price_source':'manual_niche',
                 'rate_bps':0, 'recruitment_fee_per_person_cents':fee,
+                'base_recruitment_fee_per_person_cents':fee,
                 'minimum_applied':fee == base['minimum_fee_cents'],
                 'subtotal_cents':subtotal, 'urgency_amount_cents':urgency, 'total_cents':subtotal+urgency}
     except PricingError as exc:

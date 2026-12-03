@@ -292,7 +292,26 @@ class WalletTest(unittest.TestCase):
         gross=refund_cents(q,1)
         self.assertEqual(wallet.settlement_cash_refund(self.db,s,gross,1,'completed'),gross-500)
         canceled=refund_cents(q,1,'researcher_cancelled')
-        self.assertEqual(wallet.settlement_cash_refund(self.db,s,canceled,1,'researcher_cancelled'),canceled)
+        self.assertEqual(wallet.settlement_cash_refund(self.db,s,canceled,1,'researcher_cancelled'),canceled-500)
+
+    def test_scheduling_invoice_splits_services_and_credit_cannot_cover_addon(self):
+        from app.wallet_models import BillingInvoice
+        from app.settlements import refund_cents
+        self.fund(100000)
+        coupon = self.coupon(100000)
+        wallet.redeem_coupon(self.db, self.uid, coupon.code); self.db.commit()
+        study = self.study()
+        study.pricing_snapshot = calculate_quote('survey', 'cash', '10', 2, 'within_1_week', True)
+        self.db.commit()
+        payment = wallet.pay_study(self.db, study.id, self.uid); self.db.commit()
+        self.assertEqual(payment.promo_cents, 1000)
+        self.assertEqual(payment.cash_cents, 3400)
+        invoice = self.db.query(BillingInvoice).filter_by(reference=f'study:{study.id}').one()
+        lines = invoice.snapshot['lines']
+        self.assertEqual(sum(line['amount_cents'] for line in lines), 3400)
+        self.assertEqual(next(line['amount_cents'] for line in lines if line['description'].startswith('Scheduling')), 1000)
+        gross = refund_cents(study.pricing_snapshot, 0, 'researcher_cancelled')
+        self.assertEqual(wallet.settlement_cash_refund(self.db, study, gross, 0, 'researcher_cancelled'), 3400)
 
     def test_admin_coupon_auth_and_whole_limit(self):
         body=dict(admin_key='wallet-admin-test',code='ADMINTEST',amount='20',expires_at='2099-01-01T00:00:00Z',max_redemptions='2')

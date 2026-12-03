@@ -46,7 +46,7 @@ def summary(db, user_id):
 
 
 def payment_quote(db, user_id, snapshot, use_promo=True):
-    eligible = snapshot['target_responses'] * snapshot['recruitment_fee_per_person_cents']
+    eligible = snapshot['target_responses'] * snapshot.get('base_recruitment_fee_per_person_cents', snapshot['recruitment_fee_per_person_cents'])
     available = sum(g.remaining_cents for g in active_grants(db, user_id)) if use_promo else 0
     promo = min(eligible, available)
     cash = snapshot['total_cents'] - promo
@@ -178,8 +178,11 @@ def issue_study_invoice(db, study, user=None, payment=None):
     count = q['target_responses']
     lines = [
         {'description':f'Participant rewards: {count} x ${q["reward_per_person_cents"]/100:.2f}', 'amount_cents':count*q['reward_per_person_cents']},
-        {'description':f'Platform recruitment: {count} x ${q["recruitment_fee_per_person_cents"]/100:.2f}', 'amount_cents':count*q['recruitment_fee_per_person_cents']},
+        {'description':f'Platform recruitment: {count} x ${q.get("base_recruitment_fee_per_person_cents", q["recruitment_fee_per_person_cents"])/100:.2f}', 'amount_cents':count*q.get('base_recruitment_fee_per_person_cents', q['recruitment_fee_per_person_cents'])},
         {'description':'Urgency surcharge', 'amount_cents':q['urgency_amount_cents']}]
+    if q.get('scheduling_fee_per_person_cents'):
+        lines.insert(2, {'description':f'Scheduling service: {count} x ${q["scheduling_fee_per_person_cents"]/100:.2f}',
+                         'amount_cents':count*q['scheduling_fee_per_person_cents']})
     if payment and payment.promo_cents: lines.append({'description':'Promotional recruitment credit (non-refundable)', 'amount_cents':-payment.promo_cents})
     return issue_invoice(db, user, f'study:{study.id}', study.title, lines,
         payment.cash_cents if payment else q['total_cents'], 'Wallet' if payment else 'Stripe card')
@@ -190,7 +193,8 @@ def settlement_cash_refund(db, study, gross, qualified_count, reason):
     if not payment: return gross
     q = payment.pricing_snapshot
     unused = max(0, q['target_responses']-qualified_count)
-    burned_promo = 0 if reason == 'researcher_cancelled' else (
+    retained_fees = reason == 'researcher_cancelled' and q.get('refund_policy') != 'unused_full'
+    burned_promo = 0 if retained_fees else (
         payment.promo_cents*unused + q['target_responses']//2)//q['target_responses']
     return min(payment.cash_cents, max(0, gross-burned_promo))
 

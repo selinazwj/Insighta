@@ -57,6 +57,18 @@ class PublishFlowTest(unittest.TestCase):
             self.assertEqual(survey.status, 'draft')
             self.assertEqual(survey.target_niche_requirements, self.data['target_niche_requirements'])
 
+    def test_scheduling_selection_matches_public_quote_and_saved_checkout(self):
+        expected = self.client.get('/api/pricing/estimate', params=dict(study_type='in_person', per_person='40',
+            target_responses='20', urgency_level='within_1_week', scheduling_service='true')).json()
+        self.assertEqual(expected['total_cents'], 121000)
+        with patch.object(main.stripe, 'api_key', 'sk_mock'), patch.object(main.stripe.checkout.Session, 'create',
+                return_value=SimpleNamespace(id='cs_scheduling', url='https://checkout.stripe.com/mock')) as create:
+            response = self.submit(task_type='in_person', per_person_gross='40', urgency_level='within_1_week', scheduling_service='1')
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(create.call_args.kwargs['line_items'][0]['price_data']['unit_amount'], expected['total_cents'])
+        with main.SessionLocal() as db:
+            self.assertEqual(db.get(Survey, response.json()['survey_id']).pricing_snapshot, expected)
+
     def test_simultaneous_submissions_create_only_one_listing(self):
         with patch.object(main.stripe, 'api_key', 'sk_mock'), patch.object(
             main.stripe.checkout.Session, 'create', return_value=SimpleNamespace(id='cs_mock', url='https://checkout.stripe.com/mock')
@@ -203,7 +215,7 @@ class PublishFlowTest(unittest.TestCase):
             self.assertEqual(survey.total_budget, 1056)
 
     def test_interview_and_in_person_use_checkout_and_full_study_reward(self):
-        for index, (format_, kind, total) in enumerate([('online', 'interview', 110000), ('in_person', 'in_person', 121000)]):
+        for index, (format_, kind, total) in enumerate([('online', 'interview', 110000), ('in_person', 'in_person', 110000)]):
             with patch.object(main.stripe, 'api_key', 'sk_mock'), patch.object(
                 main.stripe.checkout.Session, 'create', return_value=SimpleNamespace(id=f'cs_{index}', url='https://checkout.stripe.com/mock')
             ) as create:
@@ -348,7 +360,9 @@ class PublishFlowTest(unittest.TestCase):
         self.client.cookies.clear()
         response = self.client.get('/pricing')
         self.assertEqual(response.status_code, 200)
-        self.assertIn('$15.00', response.text)
+        self.assertIn('$5.00', response.text)
+        self.assertIn('Scheduling service', response.text)
+        self.assertIn('Lab membership', response.text)
         self.assertNotIn('noindex', response.headers.get('x-robots-tag', ''))
         self.assertIn('/pricing', self.client.get('/sitemap.xml').text)
         self.client.cookies.set('user_id', main.sign_session(self.user_id))

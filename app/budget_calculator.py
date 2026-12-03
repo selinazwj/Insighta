@@ -15,10 +15,11 @@ def estimate_budget(db, user_id, body):
         raise PricingError('Choose a valid audience specificity.')
     kind = body.get('study_type', 'survey')
     urgency = body.get('urgency_level', 'flexible')
+    scheduling = body.get('scheduling_service', False)
     if not isinstance(urgency, str) or urgency not in pricing_config()['urgency_bps']:
         raise PricingError('Choose a valid recruitment timeline.')
     # Smallest positive cash reward establishes the minimum viable quote.
-    minimum = calculate_quote(kind, 'cash', '0.01', count, urgency)
+    minimum = calculate_quote(kind, 'cash', '0.01', count, urgency, scheduling)
     if budget < minimum['total_cents']:
         return {'status': 'below_minimum', 'budget_cents': budget,
                 'minimum_budget_cents': minimum['total_cents'], 'quote': minimum,
@@ -27,7 +28,7 @@ def estimate_budget(db, user_id, body):
     quote = minimum
     while low <= high:
         cents = (low + high) // 2
-        candidate = calculate_quote(kind, 'cash', f'{cents//100}.{cents%100:02d}', count, urgency)
+        candidate = calculate_quote(kind, 'cash', f'{cents//100}.{cents%100:02d}', count, urgency, scheduling)
         if candidate['total_cents'] <= budget:
             quote = candidate
             low = cents + 1

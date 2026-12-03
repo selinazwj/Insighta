@@ -203,6 +203,7 @@ QUALITY_IMPORT_UPLOAD_DIR = Path(os.environ.get(
 ))
 templates = Jinja2Templates(directory="app/templates")
 templates.env.globals["staging_login"] = lambda: os.environ.get("INSIGHTA_ENV") == "staging"
+templates.env.globals["pricing_config"] = pricing_config
 app.mount("/static", StaticFiles(directory="app/static"), name="static")
 
 SEO_PUBLIC_EXACT_PATHS = {
@@ -3402,11 +3403,11 @@ def pricing_page(request: Request):
 @app.get("/api/pricing/estimate")
 def public_price_estimate(
     study_type: str = "survey", per_person: str = "10",
-    target_responses: str = "20", urgency_level: str = "flexible",
+    target_responses: str = "20", urgency_level: str = "flexible", scheduling_service: bool = False,
 ):
     """Public planning estimate using publication rules; no funding changes."""
     try:
-        return calculate_quote(study_type, "cash", per_person, target_responses, urgency_level)
+        return calculate_quote(study_type, "cash", per_person, target_responses, urgency_level, scheduling_service)
     except PricingError as exc:
         raise HTTPException(400, str(exc))
 
@@ -6585,7 +6586,7 @@ async def calculate_price(request: Request, current_user: User = Depends(get_cur
     try:
         quote = calculate_quote(body.get("study_type", "survey"), body.get("incentive_type", "cash"),
                                 body.get("per_person", "0"), body.get("target_responses", 1),
-                                body.get("urgency_level", "flexible"))
+                                body.get("urgency_level", "flexible"), body.get("scheduling_service", False))
     except PricingError as exc:
         raise HTTPException(400, str(exc))
     if body.get("payment_method") == "wallet":
@@ -10113,7 +10114,8 @@ async def publish_survey(
     else:
         try:
             quote = calculate_quote(normalized_task_type, incentive_clean, per_person_gross or "0",
-                                    target_responses, urgency_level)
+                                    target_responses, urgency_level,
+                                    str(form.get("scheduling_service") or "").lower() in {"1", "true", "on"})
         except PricingError as exc:
             raise HTTPException(400, str(exc))
         ppg = reward = quote["reward_per_person_cents"] / 100

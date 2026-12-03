@@ -30,7 +30,8 @@
         method:'POST', headers:{'Content-Type':'application/json'},
         body:JSON.stringify({budget:byId('calculatorBudget').value,
           target_responses:byId('calculatorParticipants').value,
-          study_type:byId('calculatorStudyType').value, audience:byId('calculatorAudience').value})
+          study_type:byId('calculatorStudyType').value, audience:byId('calculatorAudience').value,
+          scheduling_service:byId('calculatorScheduling')?.checked === true})
       });
       const data = await response.json();
       if (current !== revision) return;
@@ -47,7 +48,7 @@
       const q = data.quote, funding = data.funding;
       byId('calculatorReward').textContent = money(q.reward_per_person_cents);
       byId('calculatorFee').textContent = money(q.target_responses * q.recruitment_fee_per_person_cents);
-      byId('calculatorFeeDetail').textContent = `${money(q.recruitment_fee_per_person_cents)} per participant · ${q.rate_bps/100}% rate / ${money(q.minimum_fee_cents)} minimum${q.minimum_applied ? ' applied' : ''}`;
+      byId('calculatorFeeDetail').textContent = `${money(q.base_recruitment_fee_per_person_cents ?? q.recruitment_fee_per_person_cents)} base fee per participant${q.scheduling_service ? ` + ${money(q.scheduling_fee_per_person_cents)} scheduling` : ''} · ${q.rate_bps/100}% rate / ${money(q.minimum_fee_cents)} minimum${q.minimum_applied ? ' applied' : ''}`;
       byId('calculatorTotal').textContent = money(q.total_cents);
       byId('calculatorTopupLabel').textContent = data.manual_quote_required ? 'General-audience reference' : 'Suggested top-up';
       byId('calculatorTopup').textContent = money(data.baseline_topup_cents);

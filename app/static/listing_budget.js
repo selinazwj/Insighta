@@ -12,10 +12,11 @@
   const state = () => ({budget:get('listingPlanBudget').value,target_responses:target.value,
     study_type:planner.dataset.studyType || get('taskTypeSelect')?.value || 'survey',
     audience:get('listingPlanAudience').value,urgency_level:get('urgencyInput').value,
-    incentive_type:get('incentiveInput').value});
+    incentive_type:get('incentiveInput').value,scheduling_service:get('schedulingService')?.checked === true});
   function invalidate() {revision++;saved=null;result.hidden=true;apply.hidden=true;message.textContent='';calculate.disabled=false;}
   planner.addEventListener('input',invalidate);
   target.addEventListener('input',invalidate);
+  get('schedulingService')?.addEventListener('change',invalidate);
   get('taskTypeSelect')?.addEventListener('change',invalidate);
   planner.closest('form').addEventListener('click',event=>{
     if(event.target.closest('[data-v],[data-value]'))invalidate();

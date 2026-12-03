@@ -1,0 +1,14 @@
+label.scheduling-service-option, .wallet-card label.scheduling-service-option {
+  display: flex; align-items: flex-start; gap: 12px; margin: 16px 0 24px;
+  padding: 12px 0; min-height: 44px; cursor: pointer; color: #39443b;
+  font-size: 14px; line-height: 1.6;
+}
+label.scheduling-service-option > input[type="checkbox"], .wallet-card .scheduling-service-option > input[type="checkbox"] {
+  flex: 0 0 20px; width: 20px; height: 20px; min-height: 0; margin: 3px 0 0;
+  padding: 0; accent-color: #3b7c4f;
+}
+.scheduling-service-option strong { display: block; font-size: 15px; font-weight: 600; }
+.scheduling-service-option small { display: block; max-width: 62ch; font-size: 14px; line-height: 1.6; color: #596358; }
+.scheduling-service-option input:focus-visible { outline: 2px solid #2a5c39; outline-offset: 3px; }
+.niche-request-mode .scheduling-service-option { display: none; }
+#listingSchedulingRow[hidden], .estimate-summary dl > [hidden] { display: none; }

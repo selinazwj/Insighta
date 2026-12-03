@@ -9,9 +9,9 @@
   <meta name="theme-color" content="#ffffff">
   <link rel="stylesheet" href="/static/seo_public.css?v=20261121">
   {% include "_public_site_head.html" %}
-  <link rel="stylesheet" href="/static/pricing_page.css?v=20261202">
-  <script src="/static/pricing_estimator.js?v=20261202-2" defer></script>
-</head>
+  <link rel="stylesheet" href="/static/pricing_page.css?v=20261203">
+  <script src="/static/pricing_estimator.js?v=20261203" defer></script>
+<link rel="stylesheet" href="/static/scheduling_service.css?v=20261203"></head>
 <body>
   {% include "_public_site_header.html" %}
   <main class="public-shell pricing-page" id="main-content">
@@ -28,9 +28,9 @@
       <table>
         <caption class="sr-only">Recruitment fees by study format, in USD</caption>
         <thead><tr><th scope="col">Study format</th><th scope="col">Rate on reward</th><th scope="col">Minimum fee / person</th></tr></thead>
-        <tbody>{% for key, rule in pricing.study_types.items() %}<tr><th scope="row">{{ rule.label }}</th><td>{{ '%g'|format(rule.rate_bps / 100) }}%</td><td>${{ '%.2f'|format(rule.minimum_fee_cents / 100) }}</td></tr>{% endfor %}</tbody>
+        <tbody>{% for key, rule in pricing.study_types.items() %}<tr><th scope="row">{{ rule.label }}</th><td>{{ '%g'|format(rule.rate_bps / 100) }}%</td><td>${{ '%.2f'|format(rule.minimum_fee_cents / 100) }}</td></tr>{% endfor %}<tr><th scope="row">Scheduling service <span class="pricing-note">(optional add-on)</span></th><td>{{ '%g'|format(pricing.scheduling_service.rate_bps / 100) }}%</td><td>${{ '%.2f'|format(pricing.scheduling_service.minimum_fee_cents / 100) }}</td></tr></tbody>
       </table>
-      <p class="pricing-note">Self-guided UX / product tests and diary studies use the survey rate. All amounts are in USD.</p>
+      <p class="pricing-note">Self-guided UX / product tests and diary studies use the survey rate. Each service fee is calculated from the participant reward; the scheduling add-on is charged only when selected.</p>
     </section>
 
     <section class="estimate-section" id="estimate" aria-labelledby="estimate-heading">
@@ -44,6 +44,7 @@
           </div>
           <p class="pricing-note" id="reward-help">For multiple sessions, use the full reward for completing all required sessions.</p>
           <div class="estimate-field"><label for="estimateTimeline">Recruitment timeline</label><select name="urgency_level" id="estimateTimeline"><option value="flexible">Flexible · no surcharge</option><option value="within_1_month">Within one month · +{{ '%g'|format(pricing.urgency_bps.within_1_month / 100) }}%</option><option value="within_1_week">Within one week · +{{ '%g'|format(pricing.urgency_bps.within_1_week / 100) }}%</option></select></div>
+          <label class="scheduling-service-option" for="estimateScheduling"><input id="estimateScheduling" type="checkbox" name="scheduling_service" value="true"><span><strong>Add scheduling service</strong><small>{{ '%g'|format(pricing.scheduling_service.rate_bps / 100) }}% of reward · ${{ '%g'|format(pricing.scheduling_service.minimum_fee_cents / 100) }} minimum per person</small></span></label>
           <button class="button primary" id="estimateButton" type="submit">Calculate estimate</button>
           <p id="estimateStatus" role="status" aria-live="polite">Example: 20 survey participants, $10 reward each, flexible timeline.</p>
           <noscript><p>The example breakdown is shown alongside. Enable JavaScript to calculate a different estimate.</p></noscript>
@@ -54,27 +55,29 @@
           <p id="estimateContext">20 participants · Flexible timeline</p>
           <dl>
             <div><dt>Participant rewards</dt><dd id="estimateRewards">${{ '%.2f'|format(q.reward_per_person_cents * q.target_responses / 100) }}</dd></div>
-            <div><dt>Platform recruitment fees</dt><dd id="estimateFees">${{ '%.2f'|format(q.recruitment_fee_per_person_cents * q.target_responses / 100) }}</dd></div>
+            <div><dt>Platform recruitment fees</dt><dd id="estimateFees">${{ '%.2f'|format(q.base_recruitment_fee_per_person_cents * q.target_responses / 100) }}</dd></div>
+            <div id="estimateSchedulingRow" hidden><dt>Scheduling service</dt><dd id="estimateSchedulingFee">$0.00</dd></div>
             <div><dt>Urgency surcharge</dt><dd id="estimateUrgency">${{ '%.2f'|format(q.urgency_amount_cents / 100) }}</dd></div>
             <div class="estimate-total"><dt>Estimated total</dt><dd id="estimateTotal">${{ '%.2f'|format(q.total_cents / 100) }}</dd></div>
           </dl>
           <p class="pricing-note" id="estimateFeeRule">${{ '%.2f'|format(q.recruitment_fee_per_person_cents / 100) }} recruitment fee per person; the minimum fee applies in this example.</p>
         </section>
       </div>
-      <p class="pricing-note" id="estimate-note">Planning estimate for a paid study with a general audience. Your funded quote is confirmed at publication. Urgency applies to rewards and recruitment fees. <a href="#niche-audiences">Niche audiences require a manual quote.</a></p>
+      <p class="pricing-note" id="estimate-note">Planning estimate for a paid study with a general audience. Your funded quote is confirmed at publication. The selected urgency surcharge applies once to rewards plus recruitment service fees, including scheduling when selected. All prices are in USD; applicable taxes are additional. <a href="#niche-audiences">Niche audiences and lab membership require a custom quote.</a></p>
     </section>
 
     <section class="pricing-policies" aria-labelledby="policies-heading">
       <h2 id="policies-heading">Payments, refunds and special cases.</h2>
       <p>Check the situation that applies to your study.</p>
       <details open><summary>When do I pay, and can my funded price change?</summary><div><p>Pay the full quoted amount at publication. A saved price snapshot locks your funded listing’s rates. Existing published studies keep their previous pricing.</p><p>Add USD funds through Stripe and pay study quotes from your wallet. Top-up receipts and paid study invoices are available as PDF downloads from Wallet &amp; billing.</p></div></details>
-      <details><summary>What happens to unused or ineligible places?</summary><div><p>Unused or ineligible places are eligible for return of their reward and recruitment fee, including the corresponding urgency surcharge. Outstanding completion reviews must be resolved before closeout.</p><ul><li><strong>Wallet:</strong> unused cash from new orders returns to your wallet by default.</li><li><strong>Original card:</strong> choose this before settlement is calculated. The refund uses your saved quote and may be pending with Stripe.</li><li><strong>Promotional credit:</strong> it is not refundable.</li></ul><p>Contact <a href="mailto:insightacom@gmail.com">insightacom@gmail.com</a> for a review.</p></div></details>
-      <details><summary>What can promotional credit cover?</summary><div><p>Promotional credit can cover platform recruitment fees only. It cannot cover participant rewards or urgency surcharges. Credit expires on the stated date and is not refundable. Participants receive their full reward.</p></div></details>
-      <details><summary>How do completion reviews and live-study cancellations work?</summary><div><p>Researchers have seven days after completion to reject a response. Verified completions without quality or trust holds are automatically approved after seven days; flagged completions require review before closeout can finish. Only purchased places are funded.</p><p>Participant no-shows in live studies can be replaced without an additional recruitment fee before the deadline. If the researcher cancels a live study, recruitment fees and their urgency surcharge remain payable.</p></div></details>
+      <details><summary>What happens to unfilled or ineligible places?</summary><div><p>Final charges cover only participants who meet the agreed eligibility criteria and complete the study. After closeout, unfilled or ineligible places receive a full refund of their rewards, recruitment service fees and related urgency surcharge. Outstanding completion reviews must be resolved before settlement. Existing funded orders retain their saved pricing and refund rules.</p><ul><li><strong>Wallet:</strong> unused cash from new orders returns to your wallet by default.</li><li><strong>Original card:</strong> choose this before settlement is calculated. The refund uses your saved quote and may be pending with Stripe.</li><li><strong>Promotional credit:</strong> it is not refundable or returned as cash.</li></ul><p>Contact <a href="mailto:insightacom@gmail.com">insightacom@gmail.com</a> for a review.</p></div></details>
+      <details><summary>What can promotional credit cover?</summary><div><p>Promotional credit can cover base platform recruitment fees only. Participant rewards, optional scheduling service and urgency surcharges require cash. Credit expires on the stated date and is not refundable. Participants receive their full reward.</p></div></details>
+      <details><summary>How do completion reviews and live-study cancellations work?</summary><div><p>Researchers have seven days after completion to reject a response. Verified completions without quality or trust holds are automatically approved after seven days; flagged completions require review before closeout can finish. Only purchased places are funded.</p><p>Participant no-shows in live studies can be replaced without an additional recruitment fee before the deadline. For new quotes, the full unused-place refund rule also applies when a researcher cancels. Older funded orders keep their saved cancellation rules.</p></div></details>
       <details><summary>How are raffle and volunteer studies priced?</summary><div><p>No per-person reward is included in the quote. Each target participant incurs the minimum recruitment fee for that study type, plus any urgency surcharge. Researchers fund and describe raffle prizes separately.</p></div></details>
     </section>
 
-    <section class="pricing-next" id="niche-audiences" aria-labelledby="next-heading"><div><h2 id="next-heading">Ready to recruit?</h2><p>Start a study with the audience and reward you have in mind. For niche audiences, contact us for a manual quote.</p></div><div class="pricing-next-actions"><a class="button primary" href="/register?role=researcher">Create a researcher account</a><a href="mailto:insightacom@gmail.com">Request a niche audience quote</a><a href="mailto:vfsa@bu.edu">Contact the founder</a></div></section>
+    <section class="pricing-custom" id="niche-audiences" aria-labelledby="custom-heading"><h2 id="custom-heading">Custom recruitment.</h2><dl><div><dt>Niche recruitment</dt><dd>Specialized participant criteria, quoted separately for your study.</dd></div><div><dt>Lab membership</dt><dd>Packages for research teams, quoted by study volume and service needs.</dd></div></dl><a href="mailto:insightacom@gmail.com">Contact us for a custom quote</a></section>
+    <section class="pricing-next" aria-labelledby="next-heading"><div><h2 id="next-heading">Ready to recruit?</h2><p>Start a study with the audience and reward you have in mind.</p></div><div class="pricing-next-actions"><a class="button primary" href="/register?role=researcher">Create a researcher account</a><a href="mailto:vfsa@bu.edu">Contact the founder</a></div></section>
   </main>
   <footer class="public-footer"><span>© 2026 Insighta</span><nav class="footer-links" aria-label="Footer navigation"><a href="/about">About</a><a href="/pricing">Pricing</a><a href="/studies">Studies</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:insightacom@gmail.com">Contact</a></nav></footer>
 </body>

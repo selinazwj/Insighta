@@ -9,13 +9,32 @@ class PricingTest(unittest.TestCase):
     def test_spec_example(self):
         quote = calculate_quote('in_person', 'cash', '40', 20, 'within_1_week')
         self.assertEqual(quote['reward_per_person_cents'], 4000)
-        self.assertEqual(quote['recruitment_fee_per_person_cents'], 1500)
-        self.assertTrue(quote['minimum_applied'])
-        self.assertEqual(quote['urgency_amount_cents'], 11000)
-        self.assertEqual(quote['total_cents'], 121000)
+        self.assertEqual(quote['recruitment_fee_per_person_cents'], 1000)
+        self.assertFalse(quote['minimum_applied'])
+        self.assertEqual(quote['urgency_amount_cents'], 10000)
+        self.assertEqual(quote['total_cents'], 110000)
+
+    def test_scheduling_is_optional_and_has_its_own_reward_based_minimum(self):
+        plain = calculate_quote('in_person', 'cash', '40', 20, 'within_1_week')
+        selected = calculate_quote('in_person', 'cash', '40', 20, 'within_1_week', True)
+        self.assertFalse(plain['scheduling_service'])
+        self.assertEqual(plain['scheduling_fee_per_person_cents'], 0)
+        self.assertEqual(selected['base_recruitment_fee_per_person_cents'], 1000)
+        self.assertEqual(selected['scheduling_fee_per_person_cents'], 500)
+        self.assertEqual(selected['recruitment_fee_per_person_cents'], 1500)
+        self.assertEqual(selected['subtotal_cents'], 110000)
+        self.assertEqual(selected['urgency_amount_cents'], 11000)
+        self.assertEqual(selected['total_cents'], 121000)
+        self.assertEqual(selected['refund_policy'], 'unused_full')
+        high = calculate_quote('interview', 'cash', '200', 1, 'flexible', True)
+        self.assertEqual(high['scheduling_fee_per_person_cents'], 1000)
+        self.assertEqual(high['total_cents'], 26000)
+        for invalid in ['true', 1, None, []]:
+            with self.assertRaises(PricingError):
+                calculate_quote('survey', 'cash', '10', 1, scheduling_service=invalid)
 
     def test_rate_and_minimum_thresholds(self):
-        for kind, minimum, threshold in [('survey', 500, '25'), ('interview', 1000, '40'), ('in_person', 1500, '60')]:
+        for kind, minimum, threshold in [('survey', 500, '25'), ('interview', 500, '20'), ('in_person', 500, '20')]:
             for incentive in ['cash', 'gift_card']:
                 with self.subTest(kind=kind, incentive=incentive):
                     low = calculate_quote(kind, incentive, '1', 3)
@@ -27,7 +46,7 @@ class PricingTest(unittest.TestCase):
                     self.assertEqual(high['recruitment_fee_per_person_cents'], 2000 if kind == 'survey' else 2500)
 
     def test_non_cash_charges_minimum_per_target_person(self):
-        for kind, fee in [('survey', 500), ('interview', 1000), ('in_person', 1500)]:
+        for kind, fee in [('survey', 500), ('interview', 500), ('in_person', 500)]:
             for incentive in ['raffle', 'volunteer']:
                 q = calculate_quote(kind, incentive, '999', 20, 'within_1_month')
                 self.assertEqual(q['reward_per_person_cents'], 0)

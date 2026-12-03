@@ -47,8 +47,10 @@ def _bps(amount, bps):
     return (amount * bps + 5000) // 10000
 
 
-def calculate_quote(study_type, incentive_type, per_person, target_responses, urgency_level="flexible"):
+def calculate_quote(study_type, incentive_type, per_person, target_responses, urgency_level="flexible", scheduling_service=False):
     config = pricing_config()
+    if not isinstance(scheduling_service, bool):
+        raise PricingError("Choose whether to add scheduling service.")
     if not all(isinstance(value, str) for value in (study_type, incentive_type, urgency_level or "flexible")):
         raise PricingError("Study type, incentive, and timeline must be text values.")
     study_type = normalize_study_type(study_type)
@@ -72,6 +74,12 @@ def calculate_quote(study_type, incentive_type, per_person, target_responses, ur
             fee = rule["minimum_fee_cents"]
         else:
             raise PricingError("Unsupported non-cash pricing policy.")
+    base_fee = fee
+    scheduling_rule = config.get("scheduling_service", {})
+    if scheduling_service and not scheduling_rule:
+        raise PricingError("Scheduling service is unavailable for this quote.")
+    scheduling_fee = max(_bps(reward, scheduling_rule["rate_bps"]), scheduling_rule["minimum_fee_cents"]) if scheduling_service else 0
+    fee += scheduling_fee
     subtotal = count * (reward + fee)
     urgency_bps = config["urgency_bps"][urgency_level]
     urgency = _bps(subtotal, urgency_bps)
@@ -79,6 +87,12 @@ def calculate_quote(study_type, incentive_type, per_person, target_responses, ur
             "study_type": study_type, "incentive_type": incentive_type,
             "target_responses": count, "urgency_level": urgency_level,
             "reward_per_person_cents": reward, "recruitment_fee_per_person_cents": fee,
+            "base_recruitment_fee_per_person_cents": base_fee,
+            "scheduling_service": scheduling_service,
+            "scheduling_fee_per_person_cents": scheduling_fee,
+            "scheduling_rate_bps": scheduling_rule.get("rate_bps", 0) if scheduling_service else 0,
+            "scheduling_minimum_fee_cents": scheduling_rule.get("minimum_fee_cents", 0) if scheduling_service else 0,
+            "refund_policy": config.get("refund_policy", "legacy"),
             "rate_bps": rule["rate_bps"], "minimum_fee_cents": rule["minimum_fee_cents"],
             "minimum_applied": percentage_fee < rule["minimum_fee_cents"],
             "urgency_bps": urgency_bps, "subtotal_cents": subtotal,

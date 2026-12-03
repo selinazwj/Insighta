@@ -1,11 +1,13 @@
+{% include "_scheduling_service.html" %}
 <div class="listing-quote" id="{{ quote_ids.box }}" style="display:none;">
   <div class="listing-quote-hero"><span>Study total</span><strong id="{{ quote_ids.total }}">—</strong></div>
   <div class="listing-quote-breakdown">
     <div><span>Reward / participant</span><strong id="{{ quote_ids.reward }}">—</strong></div>
     <div><span>Platform fee / participant</span><strong id="{{ quote_ids.fee }}">—</strong></div>
+    <div id="listingSchedulingRow" hidden><span>Scheduling / participant</span><strong id="listingSchedulingFee">—</strong></div>
     <div><span>Urgency · total</span><strong id="{{ quote_ids.urgency }}">—</strong></div>
   </div>
 </div>
 <p id="quoteStatus" class="listing-price-status" role="status" aria-live="polite"></p>
 <p id="listingFeeRule" class="listing-fee-floor">{{ listing_initial_fee }}</p>
-<details class="listing-price-details"><summary>How pricing works</summary><p>The platform fee is added to the full participant reward and paid to Insighta. Surveys: 20%, minimum $5/person. Remote interviews: 25%, minimum $10/person. In-person studies: 25%, minimum $15/person.</p><p>Raffle and volunteer listings still pay the platform minimum. Niche recruitment requires a manual quote.</p></details>
+<details class="listing-price-details"><summary>How pricing works</summary><p>Participants receive their full reward. Recruitment fees are added on top: surveys 20%, remote interviews and in-person studies 25%, each with a $5 minimum per participant. Optional scheduling service adds 5% of the reward, minimum $5 per person.</p><p>The selected urgency surcharge applies once to rewards plus recruitment service fees. Pay the full quote at publication. After closeout, unfilled or ineligible places receive a full refund of their rewards, service fees and related urgency surcharge, using the saved quote.</p><p>Raffle and volunteer listings still pay the platform minimum. Niche recruitment and lab membership packages require a custom quote. Prices are in USD; applicable taxes are additional.</p></details>

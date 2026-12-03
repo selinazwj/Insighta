@@ -41,8 +41,8 @@ class BudgetCalculatorTest(unittest.TestCase):
                 self.assertLessEqual(q['total_cents'],int(round(float(budget)*100)))
                 next_quote=calculate_quote(kind,'cash',f"{(q['reward_per_person_cents']+1)/100:.2f}",count,'flexible')
                 self.assertGreater(next_quote['total_cents'],int(round(float(budget)*100)))
-        self.assertEqual(self.estimate(study_type='interview')['quote']['minimum_fee_cents'],1000)
-        self.assertEqual(self.estimate(study_type='in_person')['quote']['minimum_fee_cents'],1500)
+        self.assertEqual(self.estimate(study_type='interview')['quote']['minimum_fee_cents'],500)
+        self.assertEqual(self.estimate(study_type='in_person')['quote']['minimum_fee_cents'],500)
 
     def test_listing_planner_includes_selected_urgency(self):
         result=self.estimate(urgency_level='within_1_week')
@@ -52,6 +52,13 @@ class BudgetCalculatorTest(unittest.TestCase):
         self.assertLessEqual(q['total_cents'],50000)
         self.assertEqual(q,calculate_quote('survey','cash',f"{q['reward_per_person_cents']/100:.2f}",20,'within_1_week'))
         self.assertEqual(self.client.post('/api/wallet/budget-estimate',json={**self.body,'urgency_level':'invalid'}).status_code,400)
+
+    def test_planner_includes_optional_scheduling_without_recomputing_rules(self):
+        result = self.estimate(scheduling_service=True, study_type='in_person', budget='1210', urgency_level='within_1_week')
+        q = result['quote']
+        self.assertTrue(q['scheduling_service'])
+        self.assertEqual(q, calculate_quote('in_person', 'cash', '40', 20, 'within_1_week', True))
+        self.assertEqual(q['total_cents'], 121000)
 
     def test_below_minimum_never_recommends_a_topup(self):
         result=self.estimate(budget='50')

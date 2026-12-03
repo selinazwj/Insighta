@@ -47,3 +47,9 @@
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 @media (max-width: 760px) { .estimate-layout { grid-template-columns: 1fr; gap: 24px; } .pricing-next { flex-direction: column; gap: 16px; } .pricing-rates th, .pricing-rates td { padding: 16px 8px; } .pricing-rates td { font-size: 18px; } }
 @media (max-width: 420px) { .pricing-rates th:first-child { width: 40%; } .pricing-rates tbody th { font-size: 14px; } .pricing-rates thead th { font-size: 12px; } .estimate-input-row { grid-template-columns: 1fr; } .estimate-summary { padding: 20px; } }
+.pricing-custom { padding: 48px 0; border-bottom: 1px solid var(--pricing-line); }
+.pricing-custom dl { margin: 24px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+.pricing-custom dt { font: 700 24px/1.25 var(--serif); margin-bottom: 12px; }
+.pricing-custom dd { margin: 0; max-width: 40ch; font-size: 16px; line-height: 1.65; color: #39443b; }
+.pricing-custom > a { display: inline-flex; min-height: 44px; align-items: center; font-weight: 600; color: #2a5c39; }
+@media(max-width:600px) { .pricing-custom dl { grid-template-columns: 1fr; gap: 24px; } }

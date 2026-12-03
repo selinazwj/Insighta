@@ -206,7 +206,7 @@
     }
   </style>
 <link rel="stylesheet" href="/static/listing_pricing.css?v=niche-1">
-<link rel="stylesheet" href="/static/founder_contact.css?v=1"></head>
+<link rel="stylesheet" href="/static/founder_contact.css?v=1"><link rel="stylesheet" href="/static/scheduling_service.css?v=20261203"></head>
 <body>
 
 <aside class="sidebar">
@@ -584,7 +584,7 @@
           <input type="hidden" id="totalBudgetInput">
         </div>
         {% set quote_ids = {'box':'commissionBox','reward':'dispPerPerson','fee':'dispFee','urgency':'dispTimelineBoost','total':'dispTotal'} %}
-        {% set listing_initial_fee = 'Remote interview platform fee: 25% · $10/person minimum' if is_online_interview else 'In-person platform fee: 25% · $15/person minimum' %}
+        {% set listing_initial_fee = 'Remote interview platform fee: 25% · $5/person minimum' if is_online_interview else 'In-person platform fee: 25% · $5/person minimum' %}
         {% include "_listing_quote.html" %}
       </div>
 
@@ -622,7 +622,7 @@
 </div>
 </div>
 
-<script src="/static/pricing.js?v=listing-compact-2"></script>
+<script src="/static/pricing.js?v=20261203"></script>
 <script>
   const availabilitySlots = [];
   let calendarStart = startOfDay(new Date());
@@ -847,7 +847,7 @@
     input: () => ({study_type: {{ ('interview' if is_online_interview else 'in_person') | tojson }}, incentive_type: document.getElementById('incentiveInput').value, per_person: perPersonInput.value || '0', target_responses: document.querySelector('input[name="target_responses"]').value || '0', urgency_level: document.getElementById('urgencyInput').value})
   });
 
-  document.querySelectorAll('[name="payment_method"], #usePromoCredits').forEach(el => el.addEventListener('change', updateCommission));
+  document.querySelectorAll('[name="payment_method"], #usePromoCredits, #schedulingService').forEach(el => el.addEventListener('change', updateCommission));
 
   perPersonInput.addEventListener('input', updateCommission);
   totalBudgetInput.addEventListener('input', updateCommission);
@@ -944,7 +944,7 @@
   renderAvailabilityCalendar();
 </script>
 <script src="/static/support_chat.js"></script>
-<script src="/static/listing_budget.js?v=2"></script>
+<script src="/static/listing_budget.js?v=20261203"></script>
 <script src="/static/niche_request.js?v=1"></script>
 <script src="/static/founder_contact.js?v=1"></script></body>
 </html>

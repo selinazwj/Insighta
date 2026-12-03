@@ -72,10 +72,18 @@ class SettlementTest(unittest.TestCase):
 
     def test_snapshot_refund_formula_and_cancellation(self):
         q = calculate_quote('in_person', 'cash', '40', 20, 'within_1_week')
-        self.assertEqual(refund_cents(q, 16), 24200)
-        self.assertEqual(refund_cents(q, 0), 121000)
-        self.assertEqual(refund_cents(q, 0, 'researcher_cancelled'), 88000)
+        self.assertEqual(refund_cents(q, 16), 22000)
+        self.assertEqual(refund_cents(q, 0), 110000)
+        self.assertEqual(refund_cents(q, 0, 'researcher_cancelled'), 110000)
         self.assertEqual(refund_cents(q, 200), 0)
+
+    def test_legacy_snapshot_retains_original_prices_and_cancellation_rules(self):
+        legacy = dict(version='2026-11-14', target_responses=20, reward_per_person_cents=4000,
+                      recruitment_fee_per_person_cents=1500, urgency_bps=1000, total_cents=121000)
+        self.assertEqual(refund_cents(legacy, 16), 24200)
+        self.assertEqual(refund_cents(legacy, 0, 'researcher_cancelled'), 88000)
+        with patch('app.pricing.pricing_config', side_effect=AssertionError('Never reprice a refund')):
+            self.assertEqual(refund_cents(legacy, 0), 121000)
 
     def test_close_waits_for_review_then_auto_approves_and_refunds(self):
         s = self.study(count=2)
@@ -86,7 +94,7 @@ class SettlementTest(unittest.TestCase):
         row = self.scan(now=self.now+timedelta(days=2))
         self.assertEqual(row.status, 'ready')
         self.assertEqual(row.qualified_count, 1)
-        self.assertEqual(row.refund_amount_cents, 6050)
+        self.assertEqual(row.refund_amount_cents, 5500)
         self.assertEqual(self.db.get(Response, r.id).payout_status, 'approved')
         self.assertEqual(self.db.get(User, r.participant_id).pending_earnings, 40)
         with self.empty_refunds(), patch.object(main.stripe.Refund, 'create', return_value=self.refund(row)) as create:
@@ -94,7 +102,7 @@ class SettlementTest(unittest.TestCase):
             process_refund(self.db, row.id, now=self.now+timedelta(days=3))
         self.assertEqual(create.call_count, 1)
         self.assertEqual(row.status, 'refunded')
-        self.assertEqual(create.call_args.kwargs['amount'], 6050)
+        self.assertEqual(create.call_args.kwargs['amount'], 5500)
         self.assertEqual(create.call_args.kwargs['payment_intent'], 'pi_mock')
 
     def test_verification_hold_is_never_refunded_as_unused(self):
@@ -196,11 +204,11 @@ class SettlementTest(unittest.TestCase):
         s.stripe_funding_payment_intent_id = None
         self.db.commit()
         row = self.scan()
-        session = dict(payment_status='paid', amount_total=6050, currency='usd', payment_intent='pi_mock', metadata={'survey_id':str(s.id)})
+        session = dict(payment_status='paid', amount_total=5500, currency='usd', payment_intent='pi_mock', metadata={'survey_id':str(s.id)})
         with patch.object(main.stripe.checkout.Session, 'retrieve', return_value=session), self.empty_refunds(), patch.object(main.stripe.Refund, 'create', return_value=self.refund(row)):
             process_refund(self.db, row.id, now=self.now)
         self.assertEqual(row.status, 'refunded')
-        self.assertEqual(row.pricing_snapshot['total_cents'], 6050)
+        self.assertEqual(row.pricing_snapshot['total_cents'], 5500)
 
     def test_funding_mismatch_never_creates_refund(self):
         s = self.study(count=1)
@@ -217,11 +225,11 @@ class SettlementTest(unittest.TestCase):
         self.assertEqual(self.client.post(f'/surveys/{s.id}/close', data={'close_reason':'researcher_cancelled'}, follow_redirects=False).status_code, 303)
         self.db.expire_all()
         row = self.scan()
-        self.assertEqual(row.refund_amount_cents, 4400)
+        self.assertEqual(row.refund_amount_cents, 5500)
         self.assertEqual(self.client.post(f'/surveys/{s.id}/reopen', follow_redirects=False).status_code, 409)
         self.assertEqual(self.client.post(f'/publisher/delete/{s.id}', follow_redirects=False).status_code, 409)
         status = self.client.get(f'/api/surveys/{s.id}/settlement')
-        self.assertEqual(status.json()['settlement']['refund_amount_cents'], 4400)
+        self.assertEqual(status.json()['settlement']['refund_amount_cents'], 5500)
         detail = self.client.get(f'/publisher/study/{s.id}')
         self.assertEqual(detail.status_code, 200, detail.text)
         self.assertIn('Refund to original card(s)', detail.text)
@@ -247,7 +255,7 @@ class SettlementTest(unittest.TestCase):
         self.assertEqual(response.status_code, 200, response.text)
         self.db.expire_all()
         self.assertEqual(self.db.get(Response, r.id).status, 'no_show')
-        self.assertEqual(self.db.get(Survey, s.id).pricing_snapshot['total_cents'], 6050)
+        self.assertEqual(self.db.get(Survey, s.id).pricing_snapshot['total_cents'], 5500)
         self.completion(s)
         self.assertIsNone(self.scan())
         self.client.post(f'/surveys/{s.id}/close', follow_redirects=False)
@@ -260,13 +268,13 @@ class SettlementTest(unittest.TestCase):
         self.db.commit()
         row = self.scan()
         self.assertEqual(row.qualified_count, 0)
-        self.assertEqual(row.refund_amount_cents, 6050)
+        self.assertEqual(row.refund_amount_cents, 5500)
 
     def test_refund_total_ignores_later_pricing_configuration(self):
         self.study(count=1)
         with patch('app.pricing.pricing_config', side_effect=RuntimeError('New prices unavailable')):
             row = self.scan()
-        self.assertEqual(row.refund_amount_cents, 6050)
+        self.assertEqual(row.refund_amount_cents, 5500)
 
     def test_stale_approval_cannot_credit_the_same_reward_twice(self):
         s = self.study(count=1, closed=False)

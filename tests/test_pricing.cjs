@@ -17,8 +17,8 @@ function harness(fetch) {
   return {options, update: context.window.InsightaPricing(options),
     run: () => { const callbacks = [...timers.values()]; timers.clear(); return callbacks.at(-1)(); }};
 }
-const quote = { reward_per_person_cents: 4000, recruitment_fee_per_person_cents: 1500,
-  urgency_amount_cents: 11000, total_cents: 121000, rate_bps: 2500, minimum_fee_cents: 1500, minimum_applied: true };
+const quote = { reward_per_person_cents: 4000, recruitment_fee_per_person_cents: 1500, base_recruitment_fee_per_person_cents: 1000, scheduling_service: true, scheduling_fee_per_person_cents: 500,
+  urgency_amount_cents: 11000, total_cents: 121000, rate_bps: 2500, minimum_fee_cents: 500, minimum_applied: false };
 const response = data => ({ok: true, json: async () => data});
 
 test('renders backend cents without recomputing fees', async () => {
@@ -27,7 +27,7 @@ test('renders backend cents without recomputing fees', async () => {
   h.update(); await h.run();
   assert.equal(sent.per_person, '40');
   assert.equal(h.options.values.reward.textContent, '$40.00');
-  assert.equal(h.options.values.fee.textContent, '$15.00');
+  assert.equal(h.options.values.fee.textContent, '$10.00');
   assert.equal(h.options.values.urgency.textContent, '$110.00');
   assert.equal(h.options.values.total.textContent, '$1,210.00');
   assert.equal(h.options.total.value, '1210.00');

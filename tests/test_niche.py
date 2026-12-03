@@ -119,7 +119,7 @@ class NicheFlowTest(unittest.TestCase):
         self.assertEqual(q.snapshot['total_cents'],121000)
         self.assertEqual(q.snapshot['recruitment_fee_per_person_cents'],1500)
         self.assertEqual(refund_cents(q.snapshot,19),6050)
-        self.assertEqual(refund_cents(q.snapshot,19,'researcher_cancelled'),4400)
+        self.assertEqual(refund_cents(q.snapshot,19,'researcher_cancelled'),6050)
         bad=self.client.post(f'/admin/niche/{self.row.id}/quotes',data={'admin_key':'niche-unit-admin','reward':'40','fee':'4'})
         self.assertEqual(bad.status_code,400)
         self.db.expire_all();self.assertEqual(self.db.get(NicheRequest,self.row.id).current_quote_id,q.id)

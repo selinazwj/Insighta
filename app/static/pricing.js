@@ -13,6 +13,10 @@ window.InsightaPricing = function (options) {
     if (typeof document !== 'undefined') {
       const review = document.getElementById('reviewPaymentTotal');
       if (review) review.textContent = '…';
+      const schedulingRow = document.getElementById('listingSchedulingRow');
+      if (schedulingRow) schedulingRow.hidden = true;
+      const schedulingFee = document.getElementById('listingSchedulingFee');
+      if (schedulingFee) schedulingFee.textContent = '—';
     }
     for (const el of Object.values(options.values)) el.textContent = '…';
     options.status.textContent = 'Updating quote…';
@@ -21,6 +25,7 @@ window.InsightaPricing = function (options) {
       try {
         const input = {...options.input()};
         if (typeof document !== 'undefined') {
+          input.scheduling_service = document.getElementById('schedulingService')?.checked === true;
           input.payment_method = document.querySelector('[name="payment_method"]:checked')?.value || 'stripe';
           input.use_promo = document.getElementById('usePromoCredits')?.checked === true;
         }
@@ -44,11 +49,15 @@ window.InsightaPricing = function (options) {
         if (current !== revision) return;
         if (!response.ok) throw new Error(quote.detail || 'Quote unavailable. Please try again.');
         options.values.reward.textContent = money(quote.reward_per_person_cents);
-        options.values.fee.textContent = money(quote.recruitment_fee_per_person_cents);
+        options.values.fee.textContent = money(quote.base_recruitment_fee_per_person_cents ?? quote.recruitment_fee_per_person_cents);
         options.values.urgency.textContent = money(quote.urgency_amount_cents);
         options.values.total.textContent = money(quote.total_cents);
         options.total.value = (quote.total_cents / 100).toFixed(2);
         if (typeof document !== 'undefined') {
+          const schedulingRow = document.getElementById('listingSchedulingRow');
+          if (schedulingRow) schedulingRow.hidden = !quote.scheduling_service;
+          const schedulingFee = document.getElementById('listingSchedulingFee');
+          if (schedulingFee) schedulingFee.textContent = money(quote.scheduling_fee_per_person_cents || 0);
           const summary = document.getElementById('walletQuote');
           if (summary) summary.textContent = quote.wallet
             ? `${money(quote.wallet.promo_applied_cents)} credit applied · ${money(quote.wallet.cash_balance_cents)} wallet balance`

@@ -257,7 +257,7 @@
     }
   </style>
 <link rel="stylesheet" href="/static/listing_pricing.css?v=niche-1">
-<link rel="stylesheet" href="/static/founder_contact.css?v=1"></head>
+<link rel="stylesheet" href="/static/founder_contact.css?v=1"><link rel="stylesheet" href="/static/scheduling_service.css?v=20261203"></head>
 <body>
 
 <aside class="sidebar">
@@ -1089,7 +1089,7 @@
   <button type="button" class="btn-save" onclick="document.getElementById('draftConfirmation').close()">Got it</button>
 </dialog>
 <script src="/static/listing_feedback.js"></script>
-<script src="/static/pricing.js?v=listing-compact-2"></script>
+<script src="/static/pricing.js?v=20261203"></script>
 <script>
   const IS_ADMIN_PUBLISH = {{ 'true' if is_admin_publish else 'false' }};
   const ADMIN_KEY = {{ (admin_key or '')|tojson if is_admin_publish else 'null' }};
@@ -1266,7 +1266,7 @@
     input: () => ({study_type: document.getElementById('taskTypeSelect')?.value || 'survey', incentive_type: document.getElementById('incentiveInput').value, per_person: ppInput.value || '0', target_responses: targetInput.value || '0', urgency_level: document.getElementById('urgencyInput').value})
   });
 
-  document.querySelectorAll('[name="payment_method"], #usePromoCredits').forEach(el => el.addEventListener('change', updateCommission));
+  document.querySelectorAll('[name="payment_method"], #usePromoCredits, #schedulingService').forEach(el => el.addEventListener('change', updateCommission));
 
   function adminUsesStripe() {
     return IS_ADMIN_PUBLISH && document.getElementById('adminPaymentMode')?.value === 'stripe';
@@ -1657,7 +1657,7 @@
   syncAdminPaymentMode();
 </script>
 <script src="/static/support_chat.js"></script>
-<script src="/static/listing_budget.js?v=2"></script>
+<script src="/static/listing_budget.js?v=20261203"></script>
 <script src="/static/niche_request.js?v=1"></script>
 <script src="/static/founder_contact.js?v=1"></script></body>
 </html>
