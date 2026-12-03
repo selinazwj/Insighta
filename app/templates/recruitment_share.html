@@ -218,8 +218,9 @@
   </style>
 </head>
 <body{% if current_user %} class="participant-support"{% endif %}>
+  {% set share_role = 'researcher' if request.query_params.get('role') == 'researcher' else 'participant' %}
   <header class="topbar">
-    <a class="brand" href="{{ brand_href }}" data-brand-action="{{ brand_action }}" onclick="handleBrandNav(event)" aria-label="{{ brand_label }}">
+    <a class="brand" href="{{ '/?role=' ~ share_role if brand_href == '/' else brand_href }}" data-brand-action="{{ brand_action }}" onclick="handleBrandNav(event)" aria-label="{{ brand_label }}">
       <span class="brand-mark">i</span>
       <span>{{ brand_label }}</span>
     </a>
@@ -232,9 +233,9 @@
   </header>
 
   <nav class="study-breadcrumbs" aria-label="Breadcrumb">
-    <a href="/">Home</a><span aria-hidden="true">/</span>
-    <a href="/studies">Studies</a><span aria-hidden="true">/</span>
-    <a href="{{ category_path }}">{{ category_label }}</a><span aria-hidden="true">/</span>
+    <a href="/?role={{ share_role }}">Home</a><span aria-hidden="true">/</span>
+    <a href="/studies?role={{ share_role }}">Studies</a><span aria-hidden="true">/</span>
+    <a href="{{ category_path }}?role={{ share_role }}">{{ category_label }}</a><span aria-hidden="true">/</span>
     <span aria-current="page">{{ survey.title }}</span>
   </nav>
 
@@ -360,10 +361,10 @@
   <footer class="study-footer">
     <span>© 2026 Insighta</span>
     <nav aria-label="Footer navigation">
-      <a href="/studies">Browse studies</a>
-      <a href="/about">About</a>
-      <a href="/privacy">Privacy</a>
-      <a href="/terms">Terms</a>
+      <a href="/studies?role={{ share_role }}">Browse studies</a>
+      <a href="/about?role={{ share_role }}">About</a>
+      <a href="/privacy?role={{ share_role }}">Privacy</a>
+      <a href="/terms?role={{ share_role }}">Terms</a>
     </nav>
   </footer>
 

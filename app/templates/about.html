@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{{ seo.title }}</title>
+  <title data-researcher-text="{{ seo.title }}" data-participant-text="About Insighta | Research Participation">{{ seo.title }}</title>
   {% include "_seo_head.html" %}
   <link rel="icon" type="image/png" href="/static/favicon.png">
   <meta name="theme-color" content="#ffffff">
@@ -20,17 +20,16 @@
 
     <section class="public-hero">
       <div>
-        <p class="eyebrow">About Insighta</p>
-        <h1>A clearer path from a research question to the right participants.</h1>
-        <p>Insighta is a two-sided research recruitment platform. Researchers can publish surveys or interviews, define who they need, and manage participation. Participants can discover studies, review the commitment and reward, and decide which opportunities fit them.</p>
+        <h1 data-researcher-text="A clearer path from a research question to the right participants." data-participant-text="Your experience has a place in research.">A clearer path from a research question to the right participants.</h1>
+        <p data-researcher-text="Insighta connects research teams with participants. Publish surveys or interviews, define who you need, and manage participation in one place." data-participant-text="Insighta helps you discover surveys, interviews, and research studies. Review the commitment and reward, choose what fits your life, and track your participation in one place.">Insighta connects research teams with participants. Publish surveys or interviews, define who you need, and manage participation in one place.</p>
       </div>
       <div class="hero-actions">
         <a class="button primary" href="/studies">Browse open studies</a>
-        <a class="button" href="/register?role=researcher">Start recruiting</a>
+        <a class="button mode-register-link" href="/register?role=researcher" data-researcher-text="Start recruiting" data-participant-text="Create participant account">Start recruiting</a>
       </div>
     </section>
 
-    <section class="section" aria-labelledby="how-insighta-works">
+    <section class="section" aria-labelledby="how-insighta-works" data-site-view="researcher">
       <div class="section-head">
         <div>
           <p class="eyebrow">How the platform works</p>
@@ -55,6 +54,12 @@
           <p>Researchers monitor responses and participants can track study and reward status through their respective dashboards.</p>
         </article>
       </div>
+    </section>
+
+    <section class="participant-guide" data-site-view="participant" hidden aria-labelledby="participant-choice-heading">
+      <h2 id="participant-choice-heading">You choose how to contribute.</h2>
+      <dl><div><dt>Find relevant opportunities</dt><dd>Browse studies by category and review each listing. Your profile can help identify studies that fit your background.</dd></div><div><dt>Make an informed choice</dt><dd>Check the format, time, eligibility, and reward before joining. Read the research team's consent information and ask questions when something is unclear.</dd></div><div><dt>Keep track of what comes next</dt><dd>Your participant dashboard brings together your studies, session details, completion reviews, and reward status.</dd></div></dl>
+      <div class="hero-actions"><a class="button primary" href="/how-it-works">See how participation works</a></div>
     </section>
 
     <section class="section" aria-labelledby="principles">

@@ -3,19 +3,26 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{{ seo.title }}</title>
+  <title data-researcher-text="{{ seo.title }}" data-participant-text="Participant rewards &amp; fees | Insighta">{{ seo.title }}</title>
   {% include "_seo_head.html" %}
   <link rel="icon" type="image/png" href="/static/favicon.png">
   <meta name="theme-color" content="#ffffff">
   <link rel="stylesheet" href="/static/seo_public.css?v=20261121">
   {% include "_public_site_head.html" %}
-  <link rel="stylesheet" href="/static/pricing_page.css?v=20261203">
+  <link rel="stylesheet" href="/static/pricing_page.css?v=20261203-contact">
+  <script src="/static/founder_contact.js?v=1" defer></script>
   <script src="/static/pricing_estimator.js?v=20261203" defer></script>
 <link rel="stylesheet" href="/static/scheduling_service.css?v=20261203"></head>
 <body>
   {% include "_public_site_header.html" %}
   <main class="public-shell pricing-page" id="main-content">
-    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Pricing</span></nav>
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page" data-researcher-text="Pricing" data-participant-text="Rewards &amp; fees">Pricing</span></nav>
+    <div data-site-view="participant" hidden>
+      <header class="pricing-intro"><h1>Your time. Your contribution. Your reward.</h1><p>Participants receive 100% of the reward set by the researcher. Recruitment and scheduling fees are paid by the research team, on top of that reward.</p><a href="/studies">Find a study that fits you</a></header>
+      <section class="participant-guide" aria-labelledby="participant-rewards-heading"><h2 id="participant-rewards-heading">Know what a study offers.</h2><dl><div><dt>Check the reward before joining</dt><dd>Each listing shows the study's reward and time commitment. Cash, raffle, and volunteer studies have different terms; a raffle is a chance to win, rather than a guaranteed payment.</dd></div><div><dt>Complete the study and review</dt><dd>Rewards depend on meeting the study's eligibility criteria and completing the agreed tasks. Completion reviews and any quality or verification holds must be resolved before earnings are approved.</dd></div><div><dt>Withdraw approved cash earnings</dt><dd>Set up Stripe from your participant dashboard. Approved cash earnings can be withdrawn once the available balance reaches $1. Pending rewards are not available to withdraw.</dd></div><div><dt>No recruitment fee deducted from your reward</dt><dd>The researcher's recruitment, scheduling, and urgency charges are separate from the participant reward shown in the listing.</dd></div></dl></section>
+      <section class="participant-guide" aria-labelledby="participant-reward-help"><h2 id="participant-reward-help">Keep your reward status in view.</h2><p>Your dashboard shows the progress of your studies and earnings. If a reward or review looks wrong, contact <a href="mailto:insightacom@gmail.com">insightacom@gmail.com</a> with the study details.</p><div class="hero-actions"><a class="button primary mode-register-link" href="/register?role=participant">Create participant account</a><a class="button mode-login-link" href="/login?role=participant">Sign in to track rewards</a></div></section>
+    </div>
+    <div data-site-view="researcher">
     <header class="pricing-intro">
       <h1>Know your recruitment cost.</h1>
       <p>Participants receive the full reward you set. Recruitment fees are added on top. See the breakdown before you create a study.</p>
@@ -77,7 +84,8 @@
     </section>
 
     <section class="pricing-custom" id="niche-audiences" aria-labelledby="custom-heading"><h2 id="custom-heading">Custom recruitment.</h2><dl><div><dt>Niche recruitment</dt><dd>Specialized participant criteria, quoted separately for your study.</dd></div><div><dt>Lab membership</dt><dd>Packages for research teams, quoted by study volume and service needs.</dd></div></dl><a href="mailto:insightacom@gmail.com">Contact us for a custom quote</a></section>
-    <section class="pricing-next" aria-labelledby="next-heading"><div><h2 id="next-heading">Ready to recruit?</h2><p>Start a study with the audience and reward you have in mind.</p></div><div class="pricing-next-actions"><a class="button primary" href="/register?role=researcher">Create a researcher account</a><a href="mailto:vfsa@bu.edu">Contact the founder</a></div></section>
+    <section class="pricing-next" aria-labelledby="next-heading"><div><h2 id="next-heading">Ready to recruit?</h2><p>Start a study with the audience and reward you have in mind.</p></div><div class="pricing-next-actions"><a class="button primary" href="/register?role=researcher">Create a researcher account</a><details class="pricing-founder"><summary>Contact the founder</summary><div class="founder-contact"><p>Email <strong>vfsa@bu.edu</strong></p><p>Copy the address into your email service, or open your configured email app.</p><div class="pricing-founder-actions"><button type="button" data-founder-copy>Copy email</button><a href="mailto:vfsa@bu.edu">Open email app</a></div><p data-founder-status role="status" aria-live="polite"></p></div></details></div></section>
+    </div>
   </main>
   <footer class="public-footer"><span>© 2026 Insighta</span><nav class="footer-links" aria-label="Footer navigation"><a href="/about">About</a><a href="/pricing">Pricing</a><a href="/studies">Studies</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:insightacom@gmail.com">Contact</a></nav></footer>
 </body>

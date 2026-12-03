@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{{ seo.title }}</title>
+  <title data-researcher-text="{{ seo.title }}" data-participant-text="How participation works | Insighta">{{ seo.title }}</title>
   {% include "_seo_head.html" %}
   <link rel="icon" type="image/png" href="/static/favicon.png">
   <link rel="stylesheet" href="/static/seo_public.css?v=20261121">
@@ -17,12 +17,11 @@
     </nav>
     <section class="public-hero">
       <div>
-        <p class="eyebrow">From discovery to completion</p>
-        <h1>How Insighta works</h1>
-        <p>Recruit participants, join studies, and keep track of progress in one place.</p>
+        <h1 data-researcher-text="How Insighta works" data-participant-text="Find your study. Know what to expect.">How Insighta works</h1>
+        <p data-researcher-text="Recruit participants and keep track of progress in one place." data-participant-text="Check the commitment, choose a study that fits, and follow your participation and rewards from your dashboard.">Recruit participants and keep track of progress in one place.</p>
       </div>
     </section>
-    <section class="section" aria-labelledby="researcher-workflow">
+    <section class="section" aria-labelledby="researcher-workflow" data-site-view="researcher">
       <div class="section-head"><h2 id="researcher-workflow">For researchers</h2></div>
       <div class="content-grid">
         <article class="content-card"><span class="number" aria-hidden="true">1</span><h3>Create your listing</h3><p>Describe your study, audience, time commitment, and full participant reward. Add eligibility checks where needed.</p></article>
@@ -30,7 +29,7 @@
         <article class="content-card"><span class="number" aria-hidden="true">3</span><h3>Track and review</h3><p>Manage participation and review completions. After closeout and outstanding reviews, eligible unused cash returns to your chosen destination.</p></article>
       </div>
     </section>
-    <section class="section" aria-labelledby="participant-workflow">
+    <section class="section" aria-labelledby="participant-workflow" data-site-view="participant" hidden>
       <div class="section-head"><h2 id="participant-workflow">For participants</h2></div>
       <div class="content-grid">
         <article class="content-card"><span class="number" aria-hidden="true">1</span><h3>Find a study</h3><p>Browse opportunities and check the eligibility, format, time, and reward before deciding to join.</p></article>
@@ -38,6 +37,12 @@
         <article class="content-card"><span class="number" aria-hidden="true">3</span><h3>Track your progress</h3><p>Use your dashboard to follow participation and reward reviews. Approved cash earnings can be withdrawn after Stripe setup.</p></article>
       </div>
     </section>
+    <section class="participant-guide" data-site-view="participant" hidden aria-labelledby="participant-before-heading">
+      <h2 id="participant-before-heading">Before you take part</h2>
+      <dl><div><dt>Read the full listing</dt><dd>Check who can join, what you will do, the time required, and whether the study offers cash, a raffle, or volunteer participation.</dd></div><div><dt>Complete required checks</dt><dd>Some studies require identity verification or screening. Meeting the listed criteria is required; a match does not guarantee a place.</dd></div><div><dt>Follow your reward status</dt><dd>Completed studies go through review before cash earnings become available. Track pending and approved rewards in your dashboard.</dd></div></dl>
+      <div class="hero-actions"><a class="button primary" href="/studies">Browse open studies</a><a class="button" href="/pricing">Understand rewards &amp; fees</a></div>
+    </section>
+    <section class="section" data-site-view="researcher"><div class="hero-actions"><a class="button primary mode-register-link" href="/register?role=researcher">Create a researcher account</a><a class="button" href="/pricing">Plan your budget</a></div></section>
   </main>
   <footer class="public-footer">
     <span>© 2026 Insighta</span>

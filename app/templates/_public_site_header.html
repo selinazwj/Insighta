@@ -1,15 +1,16 @@
 {% set site_path = request.url.path %}
-{% set site_role = 'participant' if site_path.startswith('/studies') else 'researcher' %}
+{% set requested_site_role = request.query_params.get('role') %}
+{% set site_role = requested_site_role if requested_site_role in ['participant', 'researcher'] else ('participant' if site_path.startswith('/studies') else 'researcher') %}
 <header class="site-nav" data-site-nav data-default-role="{{ site_role }}">
-  <a class="site-logo" href="/" aria-label="Insighta home">Insight<span>a</span></a>
+  <a class="site-logo" href="/?role={{ site_role }}" aria-label="Insighta home">Insight<span>a</span></a>
   <nav class="site-links" id="site-menu" aria-label="Main navigation">
-    <a href="/"{% if site_path == '/' %} aria-current="page"{% endif %}>Home</a>
-    <a href="/studies"{% if site_path.startswith('/studies') %} aria-current="page"{% endif %}>Browse studies</a>
-    <a href="/how-it-works"{% if site_path == '/how-it-works' %} aria-current="page"{% endif %}>How it works</a>
-    <a href="/about"{% if site_path == '/about' %} aria-current="page"{% endif %}>About</a>
-    <a href="/pricing"{% if site_path == '/pricing' %} aria-current="page"{% endif %}>Pricing</a>
+    <a href="/?role={{ site_role }}"{% if site_path == '/' %} aria-current="page"{% endif %}>Home</a>
+    <a href="/studies?role={{ site_role }}"{% if site_path.startswith('/studies') %} aria-current="page"{% endif %}>Browse studies</a>
+    <a href="/how-it-works?role={{ site_role }}"{% if site_path == '/how-it-works' %} aria-current="page"{% endif %}>How it works</a>
+    <a href="/about?role={{ site_role }}"{% if site_path == '/about' %} aria-current="page"{% endif %}>About</a>
+    <a href="/pricing?role={{ site_role }}" data-researcher-text="Pricing" data-participant-text="Rewards &amp; fees"{% if site_path == '/pricing' %} aria-current="page"{% endif %}>{{ 'Rewards & fees' if site_role == 'participant' else 'Pricing' }}</a>
   </nav>
-  <div class="site-role-switch" role="group" aria-label="Choose account type for sign in or registration">
+  <div class="site-role-switch" role="group" aria-label="Choose researcher or participant view">
     <button class="role-tab{% if site_role == 'researcher' %} active{% endif %}" id="tab-researcher" type="button" data-site-role="researcher" aria-pressed="{{ 'true' if site_role == 'researcher' else 'false' }}">Researcher</button>
     <button class="role-tab{% if site_role == 'participant' %} active{% endif %}" id="tab-participant" type="button" data-site-role="participant" aria-pressed="{{ 'true' if site_role == 'participant' else 'false' }}">Participant</button>
   </div>

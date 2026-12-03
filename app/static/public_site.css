@@ -21,6 +21,17 @@
 .site-cta:hover { background: #2a5c39; }
 .site-menu-toggle { display: none; align-items: center; justify-content: center; width: 44px; height: 44px; border: 1px solid #eeece6; border-radius: 10px; background: #fff; color: #39443b; cursor: pointer; }
 .site-nav :is(a,button):focus-visible { outline: 2px solid #3b7c4f; outline-offset: 3px; }
+[data-site-view][hidden] { display: none !important; }
+body.participant-mode { --green: #14777b; --green-dark: #0f6064; --green-d: #0f6064; --green-l: #eefbf7; --ink: #12324a; --ink2: #2b5261; }
+body.participant-mode .site-nav .role-tab.active, body.participant-mode .site-cta { background: #14777b; }
+body.participant-mode .site-links a:is(:hover,[aria-current]), body.participant-mode .site-logo span { color: #0f6064; }
+.participant-guide { padding: 48px 0; border-bottom: 1px solid #d9e3df; }
+.participant-guide h2 { margin: 0 0 20px; }
+.participant-guide dl { margin: 0; max-width: 68ch; }
+.participant-guide dl > div { padding: 20px 0; border-bottom: 1px solid #d9e3df; }
+.participant-guide dt { font-size: 18px; font-weight: 600; margin-bottom: 8px; }
+.participant-guide dd { margin: 0; line-height: 1.7; color: #2b5261; }
+.participant-guide .hero-actions { margin-top: 24px; }
 @media (max-width: 1100px) {
   .site-nav { grid-template-columns: auto 1fr auto; gap: 8px 16px; padding: 10px 24px; }
   .site-actions { grid-column: 2; grid-row: 1; justify-self: end; }
