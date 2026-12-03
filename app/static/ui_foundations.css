@@ -1,0 +1,84 @@
+/* Shared interaction rules; each role keeps its own visual character. */
+:root {
+  --ui-action: #3b7c4f;
+  --ui-action-hover: #2a5c39;
+  --ui-focus: #2a5c39;
+  --ui-space-sm: 8px;
+  --ui-space-md: 16px;
+  --ui-space-lg: 24px;
+  --ink3: #61615a;
+  --ink4: #6a6a62;
+  --ink-muted: #61615a;
+}
+:is(.participant-support, [data-ui-role="participant"]) {
+  --ui-action: #14777b;
+  --ui-action-hover: #0f6064;
+  --ui-focus: #184e77;
+  --green: var(--ui-action);
+  --green-d: var(--ui-action-hover);
+  --accent: var(--ui-action);
+  --teal: #14777b;
+  --teal2: #0f6064;
+  --tropical-teal: #14777b;
+  --ink3: #42616d;
+  --ink4: #42616d;
+  --ink-muted: #42616d;
+}
+::selection { background: #c2deca; color: #12324a; }
+:is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 3px;
+}
+:is(input, select, textarea):focus-visible,
+.form-group input:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 3px;
+}
+:is(input, textarea) { caret-color: var(--ui-action); }
+:is(input, textarea)::placeholder { color: var(--ink4); opacity: 1; }
+a { text-underline-offset: .2em; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+button:disabled { cursor: not-allowed; }
+:is(.btn-submit, .btn-next, .btn-back, .btn-google, .btn-social, .btn-send-code, .btn-agree, .btn-decline, .btn-sm, .btn-go) {
+  min-height: 46px;
+}
+:is(.btn-submit, .btn-next, .btn-agree) { height: auto; padding: 10px 16px; }
+:is(.right-panel, .card) :is(input:not([type="checkbox"]):not([type="hidden"]), select) {
+  min-height: 46px;
+  border: 1px solid #8a9388;
+  font-size: 16px;
+}
+[data-ui-role="participant"] :is(.right-panel, .card) :is(input:not([type="checkbox"]):not([type="hidden"]), select) {
+  border: 2px solid #718c79;
+  border-radius: 12px;
+  background-color: #fff;
+}
+.form-group label { font-size: 14px; }
+:is(.field-note, .code-hint, .confirm-hint) { font-size: 14px; line-height: 1.6; }
+:is(.badge-required, .badge-optional) { font-size: 11px; }
+.registration-options { margin-bottom: 20px; }
+.registration-options summary { min-height: 44px; padding: 10px 0; font-size: 14px; font-weight: 600; cursor: pointer; color: var(--ui-action); }
+.registration-options[open] summary { margin-bottom: 8px; }
+.registration-error { color: #a32323; font-size: 14px; line-height: 1.6; margin-bottom: 20px; }
+.forgot-link {
+  margin-left: auto; padding: 8px 0; min-height: 44px;
+  border: 0; background: none; font-family: inherit;
+  color: var(--ui-action); text-decoration: underline;
+}
+.registration-note { margin: 0 0 24px; color: var(--ink-soft, #39443b); font-size: 14px; line-height: 1.65; }
+.registration-note a { color: var(--ui-action); }
+.btn-agree:disabled { opacity: .55; pointer-events: auto; }
+.matching-prompt { margin: 0 0 24px; padding: 20px; background: #eefbf7; border-radius: 12px; color: #12324a; }
+.matching-prompt h2 { font: 700 18px/1.35 var(--sans, system-ui); margin: 0 0 8px; }
+.matching-prompt p { font-size: 14px; line-height: 1.6; margin: 0 0 12px; max-width: 65ch; }
+.matching-prompt a { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 700; color: #0f6064; }
+.participant-support-mobile .matching-prompt { margin: 16px; }
+.tabs button.tab { font-family: inherit; border: 0; background: none; text-align: left; min-height: 46px; }
+.tabs button.tab.active { background: var(--teal); color: white; }
+@media (max-width: 768px) {
+  :is(.right-panel, .card) :is(input:not([type="checkbox"]):not([type="hidden"]), select) { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  :is(.btn-submit, .btn-next, .btn-agree, .modal) { animation: none; transition: none; }
+}

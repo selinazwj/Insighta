@@ -2023,6 +2023,8 @@ def _age_range_from_birth_date(birth_year: Optional[str], birth_month: Optional[
     except ValueError:
         return None
     today = datetime.now(timezone.utc)
+    if not 1900 <= year <= today.year or not 1 <= month <= 12:
+        return None
     age = today.year - year - (1 if today.month < month else 0)
     if age < 18:
         return None
@@ -2509,12 +2511,6 @@ def _needs_identity_onboarding(user: User) -> bool:
         (getattr(user, "username", None) or "").strip(),
         (getattr(user, "birth_year", None) or "").strip(),
         (getattr(user, "birth_month", None) or "").strip(),
-        (getattr(user, "education_level", None) or "").strip(),
-        (getattr(user, "field", None) or "").strip(),
-        (getattr(user, "status", None) or "").strip(),
-        (getattr(user, "current_province", None) or getattr(user, "state", None) or "").strip(),
-        (getattr(user, "language", None) or "").strip(),
-        (getattr(user, "participation_format", None) or "").strip(),
     ])
 
 
@@ -3397,7 +3393,22 @@ def pricing_page(request: Request):
     seo = content_page_seo(title="Research recruitment pricing | Insighta",
         description="See recruitment rates, per-person minimum fees, and urgency charges for Insighta studies.",
         path="/pricing", breadcrumb_label="Pricing")
-    return templates.TemplateResponse("pricing.html", {"request": request, "seo": seo, "pricing": pricing_config()})
+    return templates.TemplateResponse("pricing.html", {
+        "request": request, "seo": seo, "pricing": pricing_config(),
+        "example_quote": calculate_quote("survey", "cash", "10", 20, "flexible"),
+    })
+
+
+@app.get("/api/pricing/estimate")
+def public_price_estimate(
+    study_type: str = "survey", per_person: str = "10",
+    target_responses: str = "20", urgency_level: str = "flexible",
+):
+    """Public planning estimate using publication rules; no funding changes."""
+    try:
+        return calculate_quote(study_type, "cash", per_person, target_responses, urgency_level)
+    except PricingError as exc:
+        raise HTTPException(400, str(exc))
 
 
 @app.get("/terms", response_class=HTMLResponse)
@@ -3742,20 +3753,14 @@ async def do_register(
     if password != confirm: return reg_error("Passwords do not match.", step=2)
     pw_error = _validate_registration_password(password)
     if pw_error: return reg_error(pw_error, step=2)
-    required_demo_fields = {
+    required_identity_fields = {
         "first_name": "First name is required.",
         "last_name": "Last name is required.",
         "username": "Username is required.",
         "birth_year": "Birth year is required.",
         "birth_month": "Birth month is required.",
-        "education_level": "Education level is required.",
-        "field": "Field or major is required.",
-        "status": "Current status is required.",
-        "current_province": "Current state is required.",
-        "language": "Primary language is required.",
-        "participation_format": "Participation preference is required.",
     }
-    for field_name, message in required_demo_fields.items():
+    for field_name, message in required_identity_fields.items():
         if not register_values.get(field_name):
             return reg_error(message, step=2)
     derived_age_range = _age_range_from_birth_date(register_values["birth_year"], register_values["birth_month"])
@@ -3924,14 +3929,15 @@ def complete_profile_get(
 ):
     return_to = next if is_safe_internal_next(next) else ""
     if not _needs_identity_onboarding(current_user):
-        return RedirectResponse(return_to or _post_auth_url(request), status_code=303)
+        return RedirectResponse(_post_auth_url_with_next(request, participant_app, return_to, role), status_code=303)
     return no_store_response(templates.TemplateResponse("complete_profile.html", {
         "request": request,
         "current_user": current_user,
         "next": return_to,
         "role": _welcome_email_role(role, return_to, participant_app),
         "error": None,
-        "participant_app": _should_use_participant_app(request, participant_app),
+        "participant_app": _auth_uses_participant_app(request, role, participant_app),
+        "birth_year_max": datetime.now(timezone.utc).year - 18,
     }))
 
 
@@ -3958,8 +3964,7 @@ async def complete_profile_post(
     welcome_role = _welcome_email_role(form.get("role"), return_to, participant_app)
 
     required_values = [
-        first_name, last_name, username, birth_year, birth_month, education_level,
-        field, status, current_province, language, participation_format
+        first_name, last_name, username, birth_year, birth_month
     ]
     if not all(required_values):
         return no_store_response(templates.TemplateResponse("complete_profile.html", {
@@ -3967,8 +3972,9 @@ async def complete_profile_post(
             "current_user": current_user,
             "next": return_to,
             "role": welcome_role,
-            "error": "Please fill in all required profile basics.",
-            "participant_app": _should_use_participant_app(request, participant_app),
+            "error": "Enter your name, username, birth year and birth month to continue.",
+            "participant_app": _auth_uses_participant_app(request, welcome_role, participant_app),
+            "birth_year_max": datetime.now(timezone.utc).year - 18,
         }))
     derived_age_range = _age_range_from_birth_date(birth_year, birth_month)
     if not derived_age_range:
@@ -3978,7 +3984,8 @@ async def complete_profile_post(
             "next": return_to,
             "role": welcome_role,
             "error": "Please enter a valid birth year and month. Participants must be 18 or older.",
-            "participant_app": _should_use_participant_app(request, participant_app),
+            "participant_app": _auth_uses_participant_app(request, welcome_role, participant_app),
+            "birth_year_max": datetime.now(timezone.utc).year - 18,
         }))
 
     current_user.first_name = first_name
@@ -3987,14 +3994,16 @@ async def complete_profile_post(
     current_user.birth_year = birth_year
     current_user.birth_month = birth_month
     current_user.age_range = derived_age_range
-    current_user.education_level = education_level
-    current_user.field = field
-    current_user.status = status
-    current_user.current_country = "United States"
-    current_user.current_province = current_province
-    current_user.state = current_province
-    current_user.language = language
-    current_user.participation_format = participation_format
+    # Identity onboarding must not erase matching details saved in Profile.
+    for attribute, value in {
+        "education_level": education_level, "field": field, "status": status,
+        "current_province": current_province, "language": language,
+        "participation_format": participation_format,
+    }.items():
+        if value:
+            setattr(current_user, attribute, value)
+    if current_province:
+        current_user.state = current_province
     if not getattr(current_user, "welcome_email_sent_at", None):
         sent, error = _send_welcome_followup_email(current_user, welcome_role)
         if sent:
@@ -4007,10 +4016,10 @@ async def complete_profile_post(
         request,
         "profile_update",
         user=current_user,
-        metadata={"source": "Complete profile", "user_role": "participant"},
+        metadata={"source": "Complete profile", "user_role": welcome_role},
     )
     db.commit()
-    return RedirectResponse(return_to or _post_auth_url(request, participant_app), status_code=303)
+    return RedirectResponse(_post_auth_url_with_next(request, participant_app, return_to, welcome_role), status_code=303)
 
 
 @app.get("/r/{share_slug}", response_class=HTMLResponse)

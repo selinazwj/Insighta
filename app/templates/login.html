@@ -88,7 +88,7 @@
     /* Reset panel */
     .reset-panel { display: none; margin-top: 32px; padding-top: 32px; border-top: 1px solid var(--line); }
     .reset-panel.open { display: block; }
-    .reset-panel h3 { font-family: var(--sans); font-size: 22px; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
+    .reset-panel h2 { font-family: var(--sans); font-size: 22px; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
     .reset-panel p { font-size: 14px; color: var(--ink-muted); margin-bottom: 24px; font-weight: 300; }
 
     @media (max-width: 768px) {
@@ -194,12 +194,14 @@
     .form-footer a { color: var(--teal2); font-weight: 900; }
     .divider::before, .divider::after { background: var(--line); height: 2px; }
     .divider span { color: var(--ink-muted); font-weight: 900; }
-    .reset-panel h3 { font-weight: 900; letter-spacing: 0; }
+    .reset-panel h2 { font-weight: 900; letter-spacing: 0; }
     {% endif %}
 
   </style>
+  <link rel="stylesheet" href="/static/ui_foundations.css?v=20261202-2">
+  <script src="/static/public_site.js?v=20261202-2" defer></script>
 </head>
-<body>
+<body data-ui-role="{{ 'participant' if participant_app else 'researcher' }}">
 
 <div class="left-panel">
   <a href="/" class="panel-logo">
@@ -234,7 +236,7 @@
     </div>
 
     {% if error %}
-    <div class="error-box">{{ error }}</div>
+    <div class="error-box" role="alert">{{ error }}</div>
     {% endif %}
 
     {% if success %}
@@ -285,7 +287,7 @@
         <label for="loginPassword">Password</label>
         <input type="password" id="loginPassword" name="password" autocomplete="current-password" required placeholder="••••••••">
       </div>
-      <span class="forgot-link" onclick="toggleReset()">Forgot password?</span>
+      <button type="button" class="forgot-link" id="resetToggle" aria-expanded="{{ 'true' if reset_open else 'false' }}" aria-controls="resetPanel" onclick="toggleReset()">Forgot password?</button>
       <button type="submit" class="btn-submit">Sign In →</button>
     </form>
 
@@ -293,11 +295,11 @@
 
     <!-- PASSWORD RESET PANEL -->
     <div class="reset-panel {% if reset_open %}open{% endif %}" id="resetPanel">
-      <h3>Reset password</h3>
+      <h2 id="resetTitle">Reset password</h2>
       <p>Enter your email, get a verification code, and set a new password.</p>
 
       {% if reset_error %}
-      <div class="error-box">{{ reset_error }}</div>
+      <div class="error-box" role="alert">{{ reset_error }}</div>
       {% endif %}
 
       {% if reset_success %}
@@ -306,30 +308,30 @@
 
       <form method="POST" action="/password-reset">
         <div class="form-group">
-          <label>Email address</label>
-          <input type="email" name="email" required placeholder="you@example.com"
+          <label for="resetEmail">Email address</label>
+          <input type="email" id="resetEmail" name="email" required placeholder="you@example.com"
             value="{{ reset_email or '' }}">
         </div>
 
         <div class="form-group">
-          <label>Verification code</label>
+          <label for="resetVerificationCode">Verification code</label>
           <div class="code-row">
-            <input type="text" name="verification_code" id="resetVerificationCode" placeholder="6-digit code"
+            <input type="text" name="verification_code" id="resetVerificationCode" aria-describedby="resetCodeHint" placeholder="6-digit code"
               maxlength="6" autocomplete="one-time-code" style="letter-spacing:4px;font-size:18px;font-weight:600;text-align:center;">
             <button type="button" class="btn-send-code" id="btnResetCode" onclick="sendResetCode()">
               Send Code
             </button>
           </div>
-          <div class="code-hint" id="resetCodeHint"></div>
+          <div class="code-hint" id="resetCodeHint" role="status" aria-live="polite"></div>
         </div>
 
         <div class="form-group">
-          <label>New password</label>
-          <input type="password" name="new_password" required placeholder="••••••••" minlength="6">
+          <label for="resetNewPassword">New password</label>
+          <input type="password" id="resetNewPassword" name="new_password" autocomplete="new-password" required placeholder="••••••••" minlength="6">
         </div>
         <div class="form-group">
-          <label>Confirm new password</label>
-          <input type="password" name="confirm_password" required placeholder="••••••••">
+          <label for="resetConfirmPassword">Confirm new password</label>
+          <input type="password" id="resetConfirmPassword" name="confirm_password" autocomplete="new-password" required placeholder="••••••••">
         </div>
 
         <button type="submit" class="btn-submit">Reset Password →</button>
@@ -342,7 +344,9 @@
 <script>
   function toggleReset() {
     const panel = document.getElementById('resetPanel');
-    panel.classList.toggle('open');
+    const open = panel.classList.toggle('open');
+    document.getElementById('resetToggle').setAttribute('aria-expanded', String(open));
+    if (open) document.getElementById('resetEmail').focus();
   }
 
   async function sendResetCode() {

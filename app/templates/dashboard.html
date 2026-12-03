@@ -289,6 +289,7 @@
     ::-webkit-scrollbar-track { background:transparent; }
     ::-webkit-scrollbar-thumb { background:var(--line2); border-radius:2px; }
   </style>
+  <link rel="stylesheet" href="/static/ui_foundations.css?v=20261202-2">
 </head>
 <body class="participant-support">
 
@@ -339,6 +340,7 @@
 
   <div class="content">
 
+    {% include "_matching_profile_prompt.html" %}
     {% include "_didit_verification.html" %}
 
     <!-- impact banner -->

@@ -117,6 +117,7 @@
     ::-webkit-scrollbar{width:4px;}
     ::-webkit-scrollbar-thumb{background:var(--line2);border-radius:2px;}
   </style>
+  <link rel="stylesheet" href="/static/ui_foundations.css?v=20261202-2">
 </head>
 <body class="participant-support">
 
@@ -196,14 +197,14 @@
     </div>
 
     <!-- tabs -->
-    <div class="tabs">
-      <div class="tab active" id="tab-all"       onclick="switchTab('all')">All <span class="tab-badge" id="badge-all">0</span></div>
-      <div class="tab"        id="tab-completed" onclick="switchTab('completed')">Completed <span class="tab-badge" id="badge-completed">0</span></div>
-      <div class="tab"        id="tab-inprogress" onclick="switchTab('inprogress')">In progress <span class="tab-badge" id="badge-inprogress">0</span></div>
-      <div class="tab"        id="tab-skipped"   onclick="switchTab('skipped')">Skipped <span class="tab-badge" id="badge-skipped">0</span></div>
+    <div class="tabs" role="tablist" aria-label="Filter your studies">
+      <button type="button" role="tab" class="tab active" id="tab-all" aria-selected="true" aria-controls="studyList" tabindex="0" onclick="switchTab('all')">All <span class="tab-badge" id="badge-all">0</span></button>
+      <button type="button" role="tab" class="tab" id="tab-completed" aria-selected="false" aria-controls="studyList" tabindex="-1" onclick="switchTab('completed')">Completed <span class="tab-badge" id="badge-completed">0</span></button>
+      <button type="button" role="tab" class="tab" id="tab-inprogress" aria-selected="false" aria-controls="studyList" tabindex="-1" onclick="switchTab('inprogress')">In progress <span class="tab-badge" id="badge-inprogress">0</span></button>
+      <button type="button" role="tab" class="tab" id="tab-skipped" aria-selected="false" aria-controls="studyList" tabindex="-1" onclick="switchTab('skipped')">Skipped <span class="tab-badge" id="badge-skipped">0</span></button>
     </div>
 
-    <div class="study-list" id="studyList"></div>
+    <div class="study-list" id="studyList" role="tabpanel" aria-labelledby="tab-all" tabindex="0"></div>
 
   </div>
 </div>
@@ -365,8 +366,13 @@
 
   function switchTab(tab) {
     activeTab = tab;
-    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-    document.getElementById('tab-' + tab).classList.add('active');
+    document.querySelectorAll('[role=tab]').forEach(t => {
+      const selected = t.id === 'tab-' + tab;
+      t.classList.toggle('active', selected);
+      t.setAttribute('aria-selected', String(selected));
+      t.tabIndex = selected ? 0 : -1;
+    });
+    document.getElementById('studyList').setAttribute('aria-labelledby', 'tab-' + tab);
     render();
   }
 
@@ -395,6 +401,21 @@
     }
   }
 
+  const studyTabs = document.querySelector?.('[role=tablist]');
+  studyTabs?.addEventListener('keydown', event => {
+    const tabs = [...studyTabs.querySelectorAll('[role=tab]')];
+    const current = tabs.indexOf(document.activeElement);
+    if (current < 0) return;
+    let next = current;
+    if (event.key === 'ArrowRight') next = (current + 1) % tabs.length;
+    else if (event.key === 'ArrowLeft') next = (current - 1 + tabs.length) % tabs.length;
+    else if (event.key === 'Home') next = 0;
+    else if (event.key === 'End') next = tabs.length - 1;
+    else return;
+    event.preventDefault();
+    tabs[next].focus();
+    switchTab(tabs[next].id.replace('tab-', ''));
+  });
   updateCounts();
   render();
 </script>

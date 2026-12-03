@@ -1,0 +1,12 @@
+{% set matching_fields = ['education_level', 'field', 'status', 'current_province', 'language', 'participation_format'] %}
+{% set matching = namespace(completed=0) %}
+{% for field in matching_fields %}
+  {% if current_user|attr(field) %}{% set matching.completed = matching.completed + 1 %}{% endif %}
+{% endfor %}
+{% if matching.completed < matching_fields|length %}
+<section class="matching-prompt" aria-labelledby="matching-profile-title">
+  <h2 id="matching-profile-title">Make your study matches more relevant</h2>
+  <p>{{ matching.completed }} of {{ matching_fields|length }} matching details added. Add education, location, language and participation preferences when you are ready. Each study may have its own eligibility requirements.</p>
+  <a href="/profile">Complete matching details in Profile</a>
+</section>
+{% endif %}

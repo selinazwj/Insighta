@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Insighta</title>
   {% include "_seo_head.html" %}
   <link rel="icon" type="image/png" href="/static/favicon.png">
@@ -325,6 +325,7 @@
     }
 
   </style>
+  <link rel="stylesheet" href="/static/ui_foundations.css?v=20261202-2">
 </head>
 <body class="participant-support participant-support-mobile">
 
@@ -342,6 +343,7 @@
 
   <!-- HOME -->
   <div class="screen active" id="screen-home">
+    {% include "_matching_profile_prompt.html" %}
     {% include "_didit_verification.html" %}
     <div class="impact-banner">
       <div class="impact-icon"><i data-lucide="leaf" style="width:20px;height:20px"></i></div>
