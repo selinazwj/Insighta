@@ -1,7 +1,10 @@
 """Registration and public estimates: regressions for the approved UI changes."""
 import os
 import unittest
+import html
+import re
 from datetime import datetime
+from urllib.parse import parse_qs, urlsplit
 from unittest.mock import AsyncMock, patch
 
 os.environ.setdefault('DATABASE_URL', 'sqlite:////private/tmp/insighta_ui_release_test.db')
@@ -109,6 +112,52 @@ class UIReleaseTest(unittest.TestCase):
         self.assertIn('id="publicEstimateForm"', response.text)
         self.assertIn('Original card:', response.text)
         self.assertIn('Promotional credit:', response.text)
+
+    def test_login_to_registration_keeps_study_return_address(self):
+        target = '/r/example-study?from=invite&campaign=fall'
+        page = self.client.get('/login', params={'role': 'participant', 'next': target})
+        link = re.search(r'href="([^"]+)">Create one free</a>', page.text).group(1)
+        query = parse_qs(urlsplit(html.unescape(link)).query)
+        self.assertEqual(query.get('next'), [target])
+        self.assertEqual(query.get('role'), ['participant'])
+
+    def test_fresh_auth_entry_does_not_reuse_an_abandoned_study(self):
+        self.db.add(User(email=self.data['email'], password=main.pwd_context.hash(self.data['password']),
+                         first_name='New', last_name='Member', username='new-member',
+                         birth_year='1995', birth_month='1'))
+        self.db.commit()
+        for entry in ['/login', '/register']:
+            with self.subTest(entry=entry):
+                self.client.get('/login?role=participant&next=/r/abandoned-study')
+                self.assertEqual(self.client.cookies.get(main.AUTH_RETURN_COOKIE).strip('"'), '/r/abandoned-study')
+                self.client.get(entry, params={'role': 'researcher'})
+                self.assertIsNone(self.client.cookies.get(main.AUTH_RETURN_COOKIE))
+                with patch.object(main, 'check_rate_limit', return_value=True):
+                    response = self.client.post('/login', data={
+                        'email': self.data['email'], 'password': self.data['password'], 'role': 'researcher',
+                    }, follow_redirects=False)
+                self.assertEqual(response.headers['location'], '/publisher')
+
+    def test_oauth_error_keeps_return_address_for_retry(self):
+        self.client.get('/login?role=participant&next=/r/example-study')
+        page = self.client.get('/login?oauth_error=Google+login+was+cancelled.')
+        self.assertIn('name="next" value="/r/example-study"', page.text)
+        self.assertEqual(self.client.cookies.get(main.AUTH_RETURN_COOKIE).strip('"'), '/r/example-study')
+
+    def test_password_reset_keeps_role_and_study_on_error_and_success(self):
+        self.db.add(User(email=self.data['email'], password=main.pwd_context.hash(self.data['password'])))
+        self.db.commit()
+        target = '/r/example-study?from=invite&campaign=fall'
+        data = {'email': self.data['email'], 'verification_code': '123456',
+                'new_password': 'Updated-password1!', 'confirm_password': 'Updated-password1!',
+                'role': 'participant', 'next': target}
+        for valid_code in [False, True]:
+            with self.subTest(valid_code=valid_code), patch.object(main, '_consume_verification_code', return_value=valid_code):
+                page = self.client.post('/password-reset', data=data)
+                self.assertEqual(page.status_code, 200)
+                self.assertIn('Participant login', page.text)
+                self.assertIn('name="next" value="' + html.escape(target, quote=True) + '"', page.text)
+                self.assertIn('name="role" value="participant"', page.text)
 
 
 if __name__ == '__main__':

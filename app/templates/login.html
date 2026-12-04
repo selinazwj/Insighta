@@ -291,7 +291,7 @@
       <button type="submit" class="btn-submit">Sign In →</button>
     </form>
 
-    <p class="form-footer">Don't have an account? <a href="/register{% if login_role %}?role={{ login_role }}{% endif %}">Create one free</a></p>
+    <p class="form-footer">Don't have an account? <a href="/register?{% if login_role %}role={{ login_role | urlencode }}{% endif %}{% if login_next %}{% if login_role %}&{% endif %}next={{ login_next | urlencode }}{% endif %}">Create one free</a></p>
 
     <!-- PASSWORD RESET PANEL -->
     <div class="reset-panel {% if reset_open %}open{% endif %}" id="resetPanel">
@@ -307,6 +307,8 @@
       {% endif %}
 
       <form method="POST" action="/password-reset">
+        <input type="hidden" name="next" value="{{ login_next or '' }}">
+        <input type="hidden" name="role" value="{{ login_role or '' }}">
         <div class="form-group">
           <label for="resetEmail">Email address</label>
           <input type="email" id="resetEmail" name="email" required placeholder="you@example.com"

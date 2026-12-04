@@ -137,6 +137,39 @@ class MyStudiesLandingTest(unittest.TestCase):
         self.db.refresh(self.response)
         self.assertEqual(self.response.status, 'skipped')
 
+    def test_skip_persists_across_dashboard_and_my_studies_and_is_idempotent(self):
+        self.db.delete(self.response)
+        self.db.commit()
+        for _ in range(2):
+            result = self.client.post(f'/surveys/{self.survey.id}/skip')
+            self.assertEqual(result.status_code, 200)
+        rows = self.db.query(Response).all()
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0].status, 'skipped')
+        studies = self.studies_payload(self.client.get('/my-studies'))
+        self.assertTrue(studies[0]['is_skipped'])
+        with patch.dict(os.environ, {'INSIGHTA_DASHBOARD_AI_RECOMMENDATIONS': '0'}):
+            self.assertEqual(self.studies_payload(self.client.get('/dashboard')), [])
+            mobile = self.studies_payload(self.client.get('/dashboard/mobile'))
+            self.assertEqual(mobile[0]['status'], 'skipped')
+        self.assertEqual(self.db.query(main.Notification).count(), 0)
+        self.db.refresh(self.survey)
+        self.assertEqual(self.survey.current_responses, 0)
+
+    def test_skip_does_not_overwrite_participation_or_closed_studies(self):
+        for status in ['started', 'scheduled', 'completed']:
+            self.response.status = status
+            self.db.commit()
+            self.assertEqual(self.client.post(f'/surveys/{self.survey.id}/skip').status_code, 409)
+            self.db.refresh(self.response)
+            self.assertEqual(self.response.status, status)
+        self.survey.status = 'closed'
+        self.db.commit()
+        self.assertEqual(self.client.post(f'/surveys/{self.survey.id}/skip').status_code, 400)
+        self.assertEqual(self.client.post('/surveys/999999/skip').status_code, 404)
+        self.client.cookies.clear()
+        self.assertIn(self.client.post(f'/surveys/{self.survey.id}/skip', follow_redirects=False).status_code, [303, 401])
+
 
 if __name__ == '__main__':
     unittest.main()

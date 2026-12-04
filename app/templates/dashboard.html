@@ -673,12 +673,21 @@
   }
 
   async function doSkip(id, e) {
+    const button = e.currentTarget;
+    if (button.disabled) return;
+    button.disabled = true;
+    const res = await fetch(`/surveys/${id}/skip`, { method:'POST', credentials:'same-origin' }).catch(()=>null);
+    if (!res || !res.ok) {
+      button.disabled = false;
+      alert('Could not skip this study. Please try again.');
+      return;
+    }
     burst(e);
     const card = document.getElementById('card-' + id);
     if (card) { card.style.transition = 'opacity .25s, transform .25s'; card.style.opacity = '0'; card.style.transform = 'translateX(-16px)'; }
     setTimeout(() => {
       const s = surveys.find(x => x.id === id);
-      if (s) { surveys.splice(surveys.indexOf(s), 1); renderList(); }
+      if (s) { surveys.splice(surveys.indexOf(s), 1); renderList(); updateStats(); }
     }, 260);
   }
 

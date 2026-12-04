@@ -2569,6 +2569,9 @@ def _remember_auth_return(response: Response, request: Request, next_url: Option
             max_age=30 * 60,
             **_cookie_policy(request),
         )
+    else:
+        # A new sign-in entry must not inherit a previously abandoned study.
+        _clear_auth_return(response, request)
 
 
 def _clear_auth_return(response: Response, request: Request) -> None:
@@ -3474,6 +3477,7 @@ def login_page(
     participant_app: Optional[str] = Cookie(None),
 ):
     normalized_role = role if role in {"participant", "researcher"} else ""
+    login_next = _safe_auth_return(next, request.cookies.get(AUTH_RETURN_COOKIE) if oauth_error else None)
     response = no_store_response(templates.TemplateResponse("login.html", {
         "request": request,
         "error": oauth_error or None,
@@ -3483,7 +3487,7 @@ def login_page(
         "reset_open": False,
         "login_email": _normalize_email(email or ""),
         "reset_email": _normalize_email(email or ""),
-        "login_next": next if is_safe_internal_next(next) else "",
+        "login_next": login_next,
         "login_role": normalized_role,
         "participant_app": _auth_uses_participant_app(request, normalized_role, participant_app),
     }))
@@ -3491,7 +3495,7 @@ def login_page(
         _mark_participant_app(response, request)
     elif normalized_role == "researcher":
         _clear_participant_app(response, request)
-    _remember_auth_return(response, request, next)
+    _remember_auth_return(response, request, login_next)
     return response
 
 @app.post("/login")
@@ -3590,11 +3594,22 @@ def password_reset(
     verification_code: str = Form(...),
     new_password: str = Form(...),
     confirm_password: str = Form(...),
+    next: Optional[str] = Form(None),
+    role: Optional[str] = Form(None),
+    participant_app: Optional[str] = Cookie(None),
+    auth_return_to: Optional[str] = Cookie(None),
     db: Session = Depends(get_db)
 ):
     normalized_email = _normalize_email(email)
+    normalized_role = role if role in {"participant", "researcher"} else ""
+    login_context = {
+        "login_next": _safe_auth_return(next, auth_return_to),
+        "login_role": normalized_role,
+        "participant_app": _auth_uses_participant_app(request, normalized_role, participant_app),
+    }
     if _is_email_blocked(db, normalized_email):
         return no_store_response(templates.TemplateResponse("login.html", {
+            **login_context,
             "request": request,
             "error": None, "success": None,
             "reset_error": _blocked_auth_message(), "reset_success": None,
@@ -3605,6 +3620,7 @@ def password_reset(
 
     def reset_error(msg):
         return no_store_response(templates.TemplateResponse("login.html", {
+            **login_context,
             "request": request,
             "error": None, "success": None,
             "reset_error": msg, "reset_success": None,
@@ -3627,6 +3643,7 @@ def password_reset(
     db.commit()
 
     return no_store_response(templates.TemplateResponse("login.html", {
+        **login_context,
         "request": request,
         "error": None, "success": None,
         "reset_error": None,
@@ -5169,6 +5186,7 @@ def dashboard_mobile(
             "responses": f"{completed_cnt}/{s.target_responses}",
             "img": s.image_url if s.image_url else category_images.get(s.category, "/static/psych.jpg"),
             "is_completed": is_completed,
+            "status": user_response.status if user_response else None,
             "booking_slot": getattr(user_response, "booking_slot", None) if user_response else None,
             "booking_slots": _parse_booking_slots(getattr(user_response, "booking_slot", None)) if user_response else [],
             "availability_slots": availability_slots,
@@ -5835,6 +5853,28 @@ async def submit_participant_screening(
     if decision.status == "passed":
         return RedirectResponse(_screening_continue_url(survey), status_code=303)
     return RedirectResponse(f"/surveys/{survey_id}/screening", status_code=303)
+
+
+@app.post("/surveys/{survey_id}/skip")
+def skip_survey(
+    survey_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    survey = db.query(Survey).filter(Survey.id == survey_id).with_for_update().first()
+    if not survey:
+        raise HTTPException(404, "Survey not found")
+    if survey.status != "published":
+        raise HTTPException(400, "Survey not published")
+    response = db.query(Response).filter(
+        Response.survey_id == survey_id, Response.participant_id == current_user.id,
+    ).first()
+    if response and response.status != "skipped":
+        raise HTTPException(409, "A study already in progress or completed cannot be skipped.")
+    if not response:
+        db.add(Response(survey_id=survey_id, participant_id=current_user.id, status="skipped"))
+    db.commit()
+    return {"ok": True, "status": "skipped"}
 
 
 @app.post("/surveys/{survey_id}/start")
